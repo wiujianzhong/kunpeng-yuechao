@@ -163,7 +163,7 @@
     }
 
     function openGuide(event) {
-        guideDialog ||= makeGuideDialog();
+        if (!guideDialog) guideDialog = makeGuideDialog();
         if (guideDialog.hasAttribute('open')) return;
         guideOpener = event.currentTarget;
         if (guideOpener === about) {
