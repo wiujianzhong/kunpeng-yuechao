@@ -27,10 +27,10 @@
             }
         })();
     </script>
-    <script src="./vendor/ppt-components.js?v=10.3" defer></script>
+    <script src="./vendor/ppt-components.js?v=11" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
-    <script src="./vendor/ppt-import-workspace.js?v=10.3" defer></script>
+    <script src="./vendor/ppt-import-workspace.js?v=11" defer></script>
     <script src="./vendor/ppt-studio-ad.js?v=10.2" defer></script>
     <style>
         body {
@@ -466,7 +466,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <a href="./texhong-ppt-web/terms.html">使用说明</a>
                         <a href="./texhong-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.03 R10.3</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.03 R11.0</span></footer>
                     </div>
                 </details>
             </nav>
@@ -674,7 +674,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'th_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.03 R10.3';
+        const RUNTIME_BUILD = '2026.12.03 R11.0';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -883,6 +883,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     return {
                         id,
                         keepBlank: issue.dataset.keepBlank === 'true',
+                        ...(issue.processSlide ? { processSlide: issue.processSlide } : {}),
                         importSourceName: issue.dataset.importSourceName || '',
                         editSourceName: issue.dataset.editSourceName || '',
                         processName: document.getElementById(`process-${id}`)?.value || '',
@@ -893,9 +894,10 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         rightKind: rightKind || ''
                     };
                 })
-                .filter(item => item.keepBlank || item.processName || item.leftDesc || item.rightDesc || item.leftKind || item.rightKind);
+                .filter(item => item.processSlide || item.keepBlank || item.processName || item.leftDesc || item.rightDesc || item.leftKind || item.rightKind);
             const source = importedPPTX ? { name: importedPPTX.file.name, mode: importedPPTX.mode, preservedSlides: importedPPTX.preservedSlides, slideSize: importedPPTX.slideSize } : null;
-            return { id: DRAFT_ID, savedAt: Date.now(), issues, source };
+            return { id: DRAFT_ID, savedAt: Date.now(), issues, source,
+                ...(window.pptProcessReport ? { processReport: window.pptProcessReport } : {}) };
         }
 
         function scheduleDraftSave(delay = 450) {
@@ -1028,6 +1030,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             isRestoringDraft = true;
             let failedPhotos = 0;
             try {
+                window.pptProcessReport = draft.processReport || null;
                 if (draft.source) {
                     const record = await runDraftRequest(DRAFT_MEDIA_STORE, 'readonly', store => store.get(IMPORTED_SOURCE_KEY));
                     const file = unpackDraftBlob(record?.blob);
@@ -1037,6 +1040,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 for (const [index, item] of draft.issues.entries()) {
                     setMediaProgress(`正在恢复草稿 ${index + 1}/${draft.issues.length} 页…`);
                     const issueId = addEmptyIssue(item.id, item.importSourceName, item.editSourceName);
+                    if (item.processSlide) document.getElementById('issue-' + issueId).processSlide = item.processSlide;
                     if (item.keepBlank) document.getElementById('issue-' + issueId).dataset.keepBlank = 'true';
                     document.getElementById(`process-${issueId}`).value = item.processName || '';
                     document.getElementById(`leftDesc-${issueId}`).value = item.leftDesc || '';
@@ -1148,6 +1152,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             document.getElementById('issues-container').innerHTML = '';
             issueCount = 0;
             importedPPTX = null;
+            window.pptProcessReport = null;
             activePasteTarget = null;
             defaultProcessTitle = '';
             clearExtractedPPTXText();
@@ -1576,6 +1581,13 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 isGeneratedPPTXReport(zip)
             ]);
             if (toolReport) await pptComponents.load('pinyin');
+            const custom = zip.file('docProps/custom.xml');
+            const properties = custom ? await custom.async('text') : '';
+            if (properties.includes('XiaowuProcessReport')) {
+                await pptComponents.load('processMeta');
+                const meta = await window.pptProcessMeta.read(zip, properties);
+                if (meta) return window.pptProcessMeta.employeeRows(zip, slidePaths, slideSize, toolReport, mode, meta);
+            }
             const items = [];
             const rows = [];
             const preservedSlides = [];
@@ -4094,6 +4106,10 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                             importedPPTX.preservedSlides,
                             true
                         );
+                    }
+                    if (window.pptProcessReport) {
+                        await pptComponents.load('processMeta');
+                        pptBlob = await window.pptProcessMeta.writeReturn(pptBlob, window.pptProcessReport, issues, importedPPTX?.preservedSlides || []);
                     }
                     setMediaProgress('PPT 文件已准备好');
                     await window.pptStudioAd?.waitUntilSkippable?.();

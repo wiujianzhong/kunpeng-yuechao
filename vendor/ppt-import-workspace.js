@@ -2,7 +2,7 @@
 const IMPORTED_SOURCE_KEY = 'source-pptx';
 
 async function preparePPTXImport(file, mode) {
-    const { rows, preservedSlides, slideSize } = await extractIssuesFromPPTX(file, mode);
+    const { rows, preservedSlides, slideSize, processReport } = await extractIssuesFromPPTX(file, mode);
     if (!rows.length && !preservedSlides.length) throw new Error('未找到可导入的内容，已跳过封面和模板装饰。');
     const records = [];
     for (const [index, row] of rows.entries()) {
@@ -23,7 +23,7 @@ async function preparePPTXImport(file, mode) {
     }
     const source = preservedSlides.length ? { file, preservedSlides, slideSize, mode } : null;
     if (source) records.push({ key: IMPORTED_SOURCE_KEY, blob: file });
-    return { rows, records, source };
+    return { rows, records, source, processReport };
 }
 
 function currentPPTXWorkSummary() {
@@ -93,6 +93,7 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
     const previous = document.createDocumentFragment();
     const oldIds = Array.from(container.children, issue => issue.id.slice(6));
     const oldSource = importedPPTX;
+    const oldReport = window.pptProcessReport;
     const oldCount = issueCount;
     const oldPage = currentIssuePage;
     clearTimeout(draftSaveTimer);
@@ -102,9 +103,11 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
     while (container.firstChild) previous.appendChild(container.firstChild);
     try {
         importedPPTX = source;
+        window.pptProcessReport = prepared.processReport || null;
         currentIssuePage = 0;
         for (const row of rows) {
             const id = addEmptyIssue(row.id, mode === 'rectify' ? fileName : '', mode === 'edit' ? fileName : '');
+            if (row.processSlide) document.getElementById('issue-' + id).processSlide = row.processSlide;
             document.getElementById(`process-${id}`).value = row.processName || '';
             for (const type of ['left', 'right']) {
                 const side = row[type];
@@ -121,6 +124,7 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
         container.textContent = '';
         container.appendChild(previous);
         importedPPTX = oldSource;
+        window.pptProcessReport = oldReport;
         issueCount = oldCount;
         currentIssuePage = oldPage;
         renumberIssues();
