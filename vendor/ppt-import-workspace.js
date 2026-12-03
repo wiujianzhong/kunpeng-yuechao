@@ -46,6 +46,7 @@ async function replaceStoredPPTXDraft(draft, records) {
         await new Promise((resolve, reject) => {
             const transaction = db.transaction([DRAFT_META_STORE, DRAFT_MEDIA_STORE], 'readwrite');
             transaction.oncomplete = resolve;
+            transaction.onerror = event => reject(event.target.error || transaction.error || new Error('草稿替换失败。'));
             transaction.onabort = () => reject(transaction.error || new Error('草稿替换中断。'));
             const media = transaction.objectStore(DRAFT_MEDIA_STORE);
             try {
@@ -58,10 +59,12 @@ async function replaceStoredPPTXDraft(draft, records) {
             }
         });
     }
+    // WebKit 临时窗口直接写入 File 时可能卡住整个事务，先转换再原子替换。
+    const useBuffers = draftBlobsNeedBuffers || navigator.vendor === 'Apple Computer, Inc.';
     try {
-        await commit(draftBlobsNeedBuffers);
+        await commit(useBuffers);
     } catch (error) {
-        if (draftBlobsNeedBuffers || !isDraftBlobStorageError(error)) throw error;
+        if (useBuffers || !isDraftBlobStorageError(error)) throw error;
         await commit(true);
         draftBlobsNeedBuffers = true;
     }

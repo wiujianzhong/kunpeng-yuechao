@@ -27,12 +27,10 @@
             }
         })();
     </script>
-    <script src="./vendor/pinyin-pro.js?v=3.18.6" defer></script>
+    <script src="./vendor/ppt-components.js?v=10.3" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
-    <script src="./vendor/pptxgen.bundle.js?v=3.12.0-r9.1" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
-    <script src="./vendor/jszip.min.js" defer></script>
-    <script src="./vendor/ppt-import-workspace.js?v=10" defer></script>
+    <script src="./vendor/ppt-import-workspace.js?v=10.3" defer></script>
     <script src="./vendor/ppt-studio-ad.js?v=10.2" defer></script>
     <style>
         body {
@@ -463,11 +461,12 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 <details id="tool-more">
                     <summary>更多</summary>
                     <div class="workspace-panel">
+                        <button type="button" id="extract-pptx-text-btn" onclick="this.closest('details').open = false; triggerPPTXTextExtract()">提取文字</button>
                         <button type="button" id="language-toggle" data-language-toggle>切换为拼音</button>
                         <a href="./texhong-ppt-web/terms.html">使用说明</a>
                         <a href="./texhong-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.11.26 R10.2</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.03 R10.3</span></footer>
                     </div>
                 </details>
             </nav>
@@ -476,14 +475,14 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         <!-- 资料导入区 -->
         <div class="bg-white rounded-lg shadow p-4 md:p-6 mb-6">
             <h2 class="text-lg font-semibold text-gray-700 mb-3">资料导入</h2>
-            <div class="grid grid-cols-3 gap-3">
+            <div class="grid grid-cols-2 gap-3">
                 <div id="batch-dropzone" data-paste-batch="true" tabindex="0" class="drop-zone rounded-lg px-3 py-4 md:p-5 text-center cursor-pointer outline-none flex items-center justify-center min-h-[82px] md:min-h-[120px]">
                     <input type="file" id="batch-image" accept="image/*,video/*" multiple class="mobile-file-input" aria-hidden="true">
                     <div id="batch-prompt">
                         <svg class="w-7 h-7 md:w-9 md:h-9 mx-auto text-blue-400 mb-1 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                         </svg>
-                        <p class="text-sm font-semibold text-gray-700">上传照片</p>
+                        <p class="text-sm font-semibold text-gray-700">添加照片</p>
                         <p class="desktop-upload-note text-xs text-gray-400 mt-1">拖拽、粘贴或点击批量导入</p>
                         <p class="mobile-upload-note text-xs text-gray-400 mt-1">可多选</p>
                     </div>
@@ -499,11 +498,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     <span class="hidden md:block text-xs font-normal text-blue-500 mt-1">整改或继续编辑</span>
                 </button>
                 <input type="file" id="pptx-text-extract" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden">
-                <button type="button" id="extract-pptx-text-btn" onclick="triggerPPTXTextExtract()" class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-4 md:p-5 text-amber-700 hover:bg-amber-100 transition-all flex flex-col items-center justify-center min-h-[82px] md:min-h-[120px]">
-                    <span class="text-2xl md:text-3xl mb-1 md:mb-2" aria-hidden="true">🧾</span>
-                    <span class="text-sm font-semibold">提取文字</span>
-                    <span class="hidden md:block text-xs font-normal text-amber-600 mt-1">只提取问题描述</span>
-                </button>
             </div>
             <div id="pptx-text-result" class="hidden mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
@@ -542,15 +536,21 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         <!-- 操作按钮区 -->
         <div id="draft-status-bar" class="mb-4 flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 sm:flex-row sm:items-center sm:justify-between">
             <span id="draft-status">💾 正在开启本机自动草稿保存…</span>
+            <span id="ppt-offline-status" role="status" hidden></span>
         </div>
         <!-- 生成按钮 -->
         <div class="sticky bottom-4 z-10 mx-auto w-full max-w-2xl">
-            <button onclick="addIssueAndShow()" class="mb-3 w-full py-3 border border-blue-300 bg-blue-100 rounded-lg text-blue-700 font-semibold hover:bg-blue-200 transition-all flex items-center justify-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                添加整改页
-            </button>
+            <form class="mb-3 flex w-full items-stretch rounded-lg border border-blue-300 bg-blue-100 text-blue-700" onsubmit="event.preventDefault(); addIssueAndShow()">
+                <button type="submit" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-l-lg py-3 font-semibold hover:bg-blue-200">
+                    <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span id="add-pages-label">添加 1 页</span>
+                </button>
+                <label class="flex items-center gap-2 border-l border-blue-300 px-3 text-sm">页数
+                    <input id="add-pages-count" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" required value="1" title="每次可添加 1 至 100 页，可重复添加" class="w-16 rounded border border-blue-300 bg-white px-1 py-1 text-center text-base" onfocus="this.select()" oninput="updateAddPagesLabel()">
+                </label>
+            </form>
             <div class="mx-auto w-full max-w-lg">
                 <button onclick="generatePPT()" id="generate-btn" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-lg">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -581,34 +581,43 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     <input id="ppt-file-name" type="text" class="min-w-0 flex-1 px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
                 </div>
                 <p class="text-xs text-gray-400 mt-2">默认文件名含生成日期，可自行修改。封面日期单独显示。</p>
-                <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-                    <label class="flex items-start gap-3 text-sm text-emerald-900">
-                        <input id="ppt-bilingual-mode" type="checkbox" class="mt-0.5 h-4 w-4 accent-emerald-600">
-                        <span>
-                            <strong>生成中文＋拼音双语PPT</strong>
-                            <small class="mt-1 block text-xs text-emerald-700">在工序标题和问题描述下方显示拼音</small>
-                        </span>
-                    </label>
-                </div>
-                <div class="mt-5 border-t border-gray-100 pt-4">
-                    <label for="ppt-image-fit-mode" class="block text-sm font-medium text-gray-600 mb-2">照片呈现（仅影响这次导出）</label>
-                    <select id="ppt-image-fit-mode" class="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white text-sm text-gray-700 outline-none focus:ring-2 focus:ring-green-500" onchange="syncPPTImageFitControls()">
-                        <option value="contain">完整不变形</option>
-                        <option value="balanced" selected>适中调整</option>
-                    </select>
-                    <div id="ppt-image-distortion-row" class="mt-3">
-                        <div class="flex items-center justify-between text-sm text-gray-600">
-                            <label for="ppt-image-distortion">变形量</label>
-                            <span id="ppt-image-distortion-value" class="font-semibold text-green-700">45%</span>
-                        </div>
-                        <input id="ppt-image-distortion" type="range" min="20" max="50" value="45" class="mt-2 w-full accent-green-600" oninput="syncPPTImageFitControls()">
+                <details id="ppt-export-settings" class="mt-4">
+                    <summary class="cursor-pointer py-2 text-sm font-semibold text-gray-700">更多设置</summary>
+                    <div id="ppt-compress-row" hidden class="mt-2">
+                        <label class="flex items-center gap-3 text-sm text-gray-700">
+                            <input id="ppt-compress-images" type="checkbox" class="h-4 w-4 accent-emerald-600">
+                            压缩已添加的照片
+                        </label>
                     </div>
-                    <p id="ppt-image-fit-tip" class="mt-2 text-xs text-gray-400"></p>
-                    <p class="mt-1 text-xs text-gray-400">视频保持原样；工具内的图片预览和原图不会改变。</p>
-                </div>
+                    <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+                        <label class="flex items-start gap-3 text-sm text-emerald-900">
+                            <input id="ppt-bilingual-mode" type="checkbox" class="mt-0.5 h-4 w-4 accent-emerald-600">
+                            <span>
+                                <strong>生成中文＋拼音双语PPT</strong>
+                                <small class="mt-1 block text-xs text-emerald-700">在工序标题和问题描述下方显示拼音</small>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="mt-5 border-t border-gray-100 pt-4">
+                        <label for="ppt-image-fit-mode" class="block text-sm font-medium text-gray-600 mb-2">照片呈现（仅影响这次导出）</label>
+                        <select id="ppt-image-fit-mode" class="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white text-sm text-gray-700 outline-none focus:ring-2 focus:ring-green-500" onchange="syncPPTImageFitControls()">
+                            <option value="contain">完整不变形</option>
+                            <option value="balanced" selected>适中调整</option>
+                        </select>
+                        <div id="ppt-image-distortion-row" class="mt-3">
+                            <div class="flex items-center justify-between text-sm text-gray-600">
+                                <label for="ppt-image-distortion">变形量</label>
+                                <span id="ppt-image-distortion-value" class="font-semibold text-green-700">45%</span>
+                            </div>
+                            <input id="ppt-image-distortion" type="range" min="20" max="50" value="45" class="mt-2 w-full accent-green-600" oninput="syncPPTImageFitControls()">
+                        </div>
+                        <p id="ppt-image-fit-tip" class="mt-2 text-xs text-gray-400"></p>
+                        <p class="mt-1 text-xs text-gray-400">视频保持原样；工具内的图片预览和原图不会改变。</p>
+                    </div>
+                </details>
                 <div class="flex justify-end gap-3 mt-5">
                     <button onclick="cancelFileNameDialog()" class="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">取消</button>
-                    <button onclick="confirmFileNameDialog()" class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">保存到桌面</button>
+                    <button onclick="confirmFileNameDialog()" class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">开始生成</button>
                 </div>
             </div>
         </div>
@@ -665,7 +674,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'th_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.11.26 R10.2';
+        const RUNTIME_BUILD = '2026.12.03 R10.3';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -873,6 +882,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     const rightKind = window[`rightVideo-${id}`] ? 'video' : window[`rightImage-${id}`] ? 'image' : draftPendingMedia.get(rightKey)?.kind;
                     return {
                         id,
+                        keepBlank: issue.dataset.keepBlank === 'true',
                         importSourceName: issue.dataset.importSourceName || '',
                         editSourceName: issue.dataset.editSourceName || '',
                         processName: document.getElementById(`process-${id}`)?.value || '',
@@ -883,7 +893,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         rightKind: rightKind || ''
                     };
                 })
-                .filter(item => item.processName || item.leftDesc || item.rightDesc || item.leftKind || item.rightKind);
+                .filter(item => item.keepBlank || item.processName || item.leftDesc || item.rightDesc || item.leftKind || item.rightKind);
             const source = importedPPTX ? { name: importedPPTX.file.name, mode: importedPPTX.mode, preservedSlides: importedPPTX.preservedSlides, slideSize: importedPPTX.slideSize } : null;
             return { id: DRAFT_ID, savedAt: Date.now(), issues, source };
         }
@@ -1027,6 +1037,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 for (const [index, item] of draft.issues.entries()) {
                     setMediaProgress(`正在恢复草稿 ${index + 1}/${draft.issues.length} 页…`);
                     const issueId = addEmptyIssue(item.id, item.importSourceName, item.editSourceName);
+                    if (item.keepBlank) document.getElementById('issue-' + issueId).dataset.keepBlank = 'true';
                     document.getElementById(`process-${issueId}`).value = item.processName || '';
                     document.getElementById(`leftDesc-${issueId}`).value = item.leftDesc || '';
                     document.getElementById(`rightDesc-${issueId}`).value = item.rightDesc || '';
@@ -1162,11 +1173,11 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         async function processBatchUpload(mediaFiles) {
-            removeEmptyIssues();
+            const emptySlots = prepareBatchUploadSlots();
             let issueId;
             const failed = [];
             for (let i = 0; i < mediaFiles.length; i++) {
-                if (i % 2 === 0) issueId = addEmptyIssue();
+                if (i % 2 === 0) issueId = emptySlots[i / 2] ?? addEmptyIssue();
                 const type = i % 2 === 0 ? 'left' : 'right';
                 setMediaProgress(`正在处理照片 ${i + 1}/${mediaFiles.length}…`);
                 try {
@@ -1185,7 +1196,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 打开PPTX选择框
         function triggerPPTXImport() {
-            if (!window.JSZip || typeof handlePPTXImport !== 'function') {
+            if (typeof handlePPTXImport !== 'function') {
                 alert('PPT拆解组件加载失败，请检查网络后刷新页面。');
                 return;
             }
@@ -1274,10 +1285,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function triggerPPTXTextExtract() {
-            if (!window.JSZip) {
-                alert('PPT文字提取组件加载失败，请检查网络后刷新页面。');
-                return;
-            }
             document.getElementById('pptx-text-extract')?.click();
         }
 
@@ -1305,8 +1312,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 }
             } catch (error) {
                 console.error(error);
-                const message = error?.message === '请选择PPTX文件'
-                    ? '请选择PPTX文件'
+                const message = error?.message === '请选择PPTX文件' || error?.message?.includes('组件未能加载')
+                    ? error.message
                     : '文字提取失败，请确认是有效的PPTX文件';
                 alert(message);
             } finally {
@@ -1469,6 +1476,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         async function extractPPTXDescriptionRows(file) {
+            await pptComponents.load('zip');
             const zip = await JSZip.loadAsync(file);
             const contentFile = zip.file('[Content_Types].xml');
             const contentText = contentFile ? await contentFile.async('text') : '';
@@ -1481,6 +1489,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 getPPTXSlideSize(zip),
                 isGeneratedPPTXReport(zip)
             ]);
+            if (toolReport) await pptComponents.load('pinyin');
             const rows = [];
             for (const [slideIndex, slidePath] of slidePaths.entries()) {
                 try {
@@ -1548,6 +1557,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 读取PPTX压缩包并逐页提取图片
         async function extractIssuesFromPPTX(file, mode = 'rectify') {
+            await pptComponents.load('zip');
             let zip;
             try {
                 zip = await JSZip.loadAsync(file);
@@ -1565,6 +1575,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 getPPTXSlideSize(zip),
                 isGeneratedPPTXReport(zip)
             ]);
+            if (toolReport) await pptComponents.load('pinyin');
             const items = [];
             const rows = [];
             const preservedSlides = [];
@@ -2870,7 +2881,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         // 添加空问题项
-        function addEmptyIssue(restoredId = null, importSourceName = '', editSourceName = '') {
+        function addEmptyIssue(restoredId = null, importSourceName = '', editSourceName = '', renumber = true) {
             const issueId = restoredId === null ? issueCount + 1 : Number(restoredId);
             issueCount = Math.max(issueCount, issueId);
             const container = document.getElementById('issues-container');
@@ -3044,7 +3055,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 document.getElementById(`${prefix}-${issueId}`)?.addEventListener('input', () => handleIssueDescriptionInput(issueId, prefix));
             });
             updateIssueDescriptionMergeButtons(issueId);
-            if (!isRestoringDraft) renumberIssues();
+            if (renumber && !isRestoringDraft) renumberIssues();
             return issueId;
         }
 
@@ -3865,7 +3876,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             scheduleDraftSave();
         }
 
-        function removeEmptyIssues() {
+        function prepareBatchUploadSlots() {
+            const emptySlots = [];
             document.querySelectorAll('[id^="issue-"]').forEach(issue => {
                 if (issue.dataset.importSourceName) return;
                 const issueId = issue.id.replace('issue-', '');
@@ -3877,12 +3889,17 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 const leftVideo = window[`leftVideo-${issueId}`];
                 const rightVideo = window[`rightVideo-${issueId}`];
                 if (!processName && !leftDesc && !rightDesc && !leftImg && !rightImg && !leftVideo && !rightVideo) {
+                    if (issue.dataset.keepBlank === 'true') {
+                        emptySlots.push(issueId);
+                        return;
+                    }
                     mergedDescriptionStates.delete(String(issueId));
                     issue.remove();
                 }
             });
             renumberIssues();
             scheduleDraftSave();
+            return emptySlots;
         }
 
         let currentIssuePage = 0;
@@ -3919,13 +3936,29 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             document.getElementById('photo-pager-top').scrollIntoView({ block: 'start' });
         }
 
+        function updateAddPagesLabel() {
+            const input = document.getElementById('add-pages-count');
+            const count = Number(input.value);
+            const valid = /^[0-9]+$/.test(input.value) && count >= 1 && count <= 100;
+            input.setCustomValidity(valid ? '' : '每次可添加 1 至 100 页，请输入整数。需要更多页可再次添加。');
+            document.getElementById('add-pages-label').textContent = valid ? '添加 ' + count + ' 页' : '添加页';
+        }
+
         function addIssueAndShow() {
-            const id = addEmptyIssue();
-            if (HARMONY_IMAGE_MODE) {
-                currentIssuePage = Math.floor((document.querySelectorAll('#issues-container > [id^="issue-"]').length - 1) / ISSUES_PER_SCREEN);
-                refreshIssuePages();
-                document.getElementById(`issue-${id}`).scrollIntoView({ block: 'start' });
-            }
+            const input = document.getElementById('add-pages-count');
+            updateAddPagesLabel();
+            if (!input.reportValidity()) return;
+            const count = Number(input.value);
+            const container = document.getElementById('issues-container');
+            const start = container.children.length;
+            for (let index = 0; index < count; index++) addEmptyIssue(null, '', '', false);
+            for (const page of container.children) page.dataset.keepBlank = 'true';
+            if (HARMONY_IMAGE_MODE) currentIssuePage = Math.floor(start / ISSUES_PER_SCREEN);
+            renumberIssues();
+            scheduleDraftSave(0);
+            input.value = '1';
+            updateAddPagesLabel();
+            container.children[start].scrollIntoView({ block: 'start' });
         }
 
         function renumberIssues() {
@@ -3978,13 +4011,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         async function generatePPTReady() {
             const issues = Array.from(document.querySelectorAll('[id^="issue-"]'));
             if (issues.length === 0 && !importedPPTX?.preservedSlides.length) {
-                alert('请先上传图片，或点击“添加整改页”。');
+                alert('请先添加照片或添加一页。');
                 return;
             }
 
             const btn = document.getElementById('generate-btn');
-            const imageRefs = getUploadedImageRefs(true);
-            if (!MOBILE_IMAGE_MODE && imageRefs.length > 0 && confirm('是否先全局一键压缩所有照片？\n确定：压缩后生成\n取消：直接生成')) {
+            const reportDate = formatToday();
+            window.pptStudioAd?.prepare();
+            const exportOptions = await openFileNameDialog(buildDefaultFileName(issues, reportDate));
+            if (!exportOptions) return;
+            if (exportOptions.compressImages) {
                 const compressed = await compressAllImages({
                     silent: true,
                     button: btn,
@@ -3992,11 +4028,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 });
                 if (!compressed) return;
             }
-
-            const reportDate = formatToday();
-            window.pptStudioAd?.prepare();
-            const exportOptions = await openFileNameDialog(buildDefaultFileName(issues, reportDate));
-            if (!exportOptions) return;
             const cleanBaseName = cleanFileName(exportOptions.fileName);
             const dateSuffix = '_' + reportDate;
             const coverTitle = cleanBaseName.endsWith(dateSuffix)
@@ -4009,6 +4040,10 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const exportTask = enqueueMediaTask(async () => {
                 try {
                     setMediaProgress('正在准备PPT…');
+                    await Promise.all([
+                        pptComponents.load('export'),
+                        exportOptions.bilingual && pptComponents.load('pinyin')
+                    ]);
                     const translations = exportOptions.bilingual
                         ? await translatePPTTexts(issues)
                         : new Map();
@@ -4048,7 +4083,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     }
 
                     renderCompanyClosingSlide(pptx, addScaledPPTSlide(pptx, generatedScale), templateAssets);
-                    setMediaProgress('正在保存PPT文件…');
+                    setMediaProgress('正在生成PPT文件…');
                     let pptBlob = await pptx.write({ outputType: 'blob' });
                     pptx = null;
                     await yieldForMedia();
@@ -4060,7 +4095,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                             true
                         );
                     }
-                    setMediaProgress('PPT 已准备好，即将保存…');
+                    setMediaProgress('PPT 文件已准备好');
                     await window.pptStudioAd?.waitUntilSkippable?.();
                     window.pptStudioAd?.hide();
                     traceRuntime('准备下载PPT', { bytes: pptBlob.size });
@@ -4457,60 +4492,29 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         async function savePPT(blob, fileName) {
-            const download = () => {
-                downloadBlob(blob, fileName);
-                alert(`已生成：${fileName}，请到下载目录查看（苹果手机在「文件」App → 下载项）`);
-            };
-            if (navigator.share && isMobileUploadEnabled()) {
-                try {
-                    const file = new File([blob], fileName, {
-                        type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
-                    });
-                    const data = { files: [file] };
-                    const active = navigator.userActivation?.isActive;
-                    if (navigator.canShare ? navigator.canShare(data) : active) {
-                        const share = async () => {
-                            await navigator.share(data);
-                            alert(`已生成：${fileName}`);
-                        };
-                        if (active) await share();
-                        else await chooseMobilePPTSave(share, download);
-                        return;
-                    }
-                } catch (error) {
-                    if (error?.name === 'AbortError') throw error;
-                    console.warn('分享失败，改用浏览器下载。', error);
-                }
-            }
-            download();
-        }
-
-        // 手机分享文件需要新的点按，直接使用已经生成的文件。
-        async function chooseMobilePPTSave(share, download) {
             const message = document.getElementById('media-progress-text');
             const hint = message.nextElementSibling;
-            const actions = document.createElement('div');
-            actions.className = 'mt-3 flex flex-wrap justify-center gap-2';
-            actions.innerHTML = `<button type="button" class="rounded-lg bg-green-600 px-4 py-3 text-white">保存或分享PPT</button>
-                <button type="button" class="rounded-lg border px-4 py-3">直接下载</button>
-                <button type="button" class="px-3 py-3 text-gray-500">取消</button>`;
-            setMediaProgress('PPT 已生成，请选择保存方式');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = '保存PPT';
+            button.className = 'mt-3 rounded-lg bg-green-600 px-5 py-3 font-semibold text-white';
+            setMediaProgress('PPT 已生成');
             hint.hidden = true;
-            message.parentElement.appendChild(actions);
-            const [shareButton, downloadButton, cancelButton] = actions.children;
+            message.parentElement.appendChild(button);
+            if (!document.hidden) button.focus();
             try {
                 await new Promise((resolve, reject) => {
-                    const choose = action => {
-                        for (const button of actions.children) button.disabled = true;
-                        try { resolve(action()); } catch (error) { reject(error); }
+                    button.onclick = () => {
+                        try {
+                            // 在用户点按时按正确的文件类型下载，兼容安卓客户端原有的保存入口。
+                            const type = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+                            downloadBlob(blob.type === type ? blob : blob.slice(0, blob.size, type), fileName);
+                            resolve();
+                        } catch (error) { reject(error); }
                     };
-                    shareButton.onclick = () => choose(share);
-                    downloadButton.onclick = () => choose(download);
-                    cancelButton.onclick = () => reject(new DOMException('已取消保存', 'AbortError'));
-                    if (!document.hidden) shareButton.focus();
                 });
             } finally {
-                actions.remove();
+                button.remove();
                 hint.hidden = false;
             }
         }
@@ -4543,6 +4547,9 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 document.getElementById('ppt-image-fit-mode').value = 'balanced';
                 document.getElementById('ppt-image-distortion').value = '45';
                 document.getElementById('ppt-bilingual-mode').checked = false;
+                document.getElementById('ppt-export-settings').open = false;
+                document.getElementById('ppt-compress-row').hidden = MOBILE_IMAGE_MODE || !getUploadedImageRefs(true).length;
+                document.getElementById('ppt-compress-images').checked = false;
                 syncPPTImageFitControls();
                 panel.style.transform = '';
                 panel.dataset.x = '0';
@@ -4562,7 +4569,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const imageFitMode = document.getElementById('ppt-image-fit-mode').value;
             const imageDistortion = Number(document.getElementById('ppt-image-distortion').value);
             const bilingual = document.getElementById('ppt-bilingual-mode').checked;
-            closeFileNameDialog({ fileName, imageFitMode, imageDistortion, bilingual });
+            const compressImages = document.getElementById('ppt-compress-images').checked;
+            closeFileNameDialog({ fileName, imageFitMode, imageDistortion, bilingual, compressImages });
         }
 
         function cancelFileNameDialog() {
@@ -4677,9 +4685,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
   <script>
     document.addEventListener('DOMContentLoaded', () => {
         const LANGUAGE_KEY = 'th_ppt_ui_language';
-        window.pinyinPro?.customPinyin?.({
-            '得培训': 'děi péi xùn'
-        });
         const translations = {
             '天虹集团问题整改PPT生成工具': 'تيەنخۇڭ گۇرۇھى مەسىلە تۈزىتىش PPT ھاسىل قىلىش قورالى',
             '由小伍工作室提供技术支持': 'شياۋۇ ستۇدىيەسى تېخنىكىلىق قوللايدۇ',
@@ -4749,7 +4754,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         };
         const textOriginals = new WeakMap();
         const attributeOriginals = new WeakMap();
-        let language = ['ug', 'py'].includes(localStorage.getItem(LANGUAGE_KEY)) ? 'py' : 'zh';
+        let language = 'zh';
         let applying = false;
 
         function translatedText(value) {
@@ -4816,11 +4821,23 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             applying = false;
         }
 
+        async function setLanguage(next, fromButton) {
+            languageButtons.forEach(toggle => { toggle.disabled = true; });
+            try {
+                if (next === 'py') await pptComponents.load('pinyin');
+                language = next;
+                if (fromButton) localStorage.setItem(LANGUAGE_KEY, language);
+                applyTree();
+            } catch (error) {
+                if (fromButton) alert(error.message);
+            } finally {
+                languageButtons.forEach(toggle => { toggle.disabled = false; });
+            }
+        }
         languageButtons.forEach(toggle => toggle.addEventListener('click', () => {
-            language = language === 'zh' ? 'py' : 'zh';
-            localStorage.setItem(LANGUAGE_KEY, language);
-            applyTree();
+            setLanguage(language === 'zh' ? 'py' : 'zh', true);
         }));
+        if (['ug', 'py'].includes(localStorage.getItem(LANGUAGE_KEY))) setLanguage('py', false);
 
         const observer = new MutationObserver(records => {
             if (applying) return;
@@ -4937,6 +4954,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         window.addEventListener('appinstalled', hideInstalledEntries);
     })();
   </script>
+  <script async src="./vendor/ppt-offline.js?v=10.3" data-app="texhong"></script>
   <script async src="https://xiaowustudio.cn/assets/analytics.js?v=20260710"></script>
 </body>
 </html>

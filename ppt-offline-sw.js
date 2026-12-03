@@ -1,0 +1,69 @@
+const app = new URL(self.location.href).searchParams.get('app');
+const isJiaxin = app === 'jiaxin';
+const entry = new URL(self.registration.scope);
+const directory = new URL('./', entry);
+const brandFiles = isJiaxin
+    ? ['favicon.svg', 'jiaxin-ppt-web/brand.jpg', 'jiaxin-ppt-web/company-cover.js']
+    : ['texhong-logo-transparent.png', 'texhong-cover.jpg', 'texhong-header.jpg'];
+const brandDir = isJiaxin ? 'jiaxin-ppt-web' : 'texhong-ppt-web';
+const rootEntry = entry.pathname.endsWith('/');
+const cachePrefix = 'xiaowu-ppt:' + app + ':' + entry.pathname + ':';
+const cacheName = cachePrefix + '2026.12.03-R10.3';
+
+const files = [
+    'vendor/tailwindcss-cdn.js', 'vendor/ppt-components.js?v=10.3',
+    'vendor/pptxgen.bundle.js?v=3.12.0-r9.1', 'vendor/jszip.min.js', 'vendor/pinyin-pro.js?v=3.18.6',
+    'vendor/ppt-welcome.js', 'vendor/ppt-video-poster.js', 'vendor/ppt-import-workspace.js?v=10.3',
+    'vendor/ppt-offline.js?v=10.3', 'vendor/ppt-artwork-signatures.png', 'vendor/ppt-studio-ad.js?v=10.2',
+    brandDir + (rootEntry ? '/site.webmanifest' : '/pages.webmanifest'),
+    brandDir + '/icon-192.png', brandDir + '/icon-512.png', ...brandFiles
+];
+const ads = ['01-shift-reports.webp', '02-spare-part.webp', '03-team-training.webp']
+    .map(name => 'vendor/studio-ads/' + name);
+const fileUrl = path => new URL(path, directory).href;
+const resources = new Set([...files, ...ads].map(fileUrl));
+const preload = url => new Request(url, { cache: 'no-cache', priority: 'low' });
+
+self.addEventListener('install', event => {
+    event.waitUntil((async () => {
+        const cache = await caches.open(cacheName);
+        // 全部核心资源取回后缓存才生效，中断时保留上一版。
+        await cache.addAll([entry.href, ...files.map(fileUrl)].map(preload));
+    })());
+});
+
+self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(key => key.startsWith(cachePrefix) && key !== cacheName)
+            .map(key => caches.delete(key)));
+        await self.clients.claim();
+    })());
+});
+
+// 轮播支持本地文字；后台补齐图片，不让广告服务器拖慢离线就绪。
+self.addEventListener('message', event => {
+    if (event.data !== 'prepare-ppt-ad-images') return;
+    event.waitUntil((async () => {
+        const cache = await caches.open(cacheName);
+        await Promise.all(ads.map(async path => {
+            const url = fileUrl(path);
+            if (!await cache.match(url)) await cache.add(preload(url)).catch(() => {});
+        }));
+    })());
+});
+
+self.addEventListener('fetch', event => {
+    const request = event.request;
+    if (request.method !== 'GET') return;
+    const url = new URL(request.url);
+    if (url.origin !== entry.origin) return;
+    let key = url.href;
+    if (request.mode === 'navigate') {
+        if (url.pathname !== entry.pathname && !(rootEntry && url.pathname === entry.pathname + 'index.html')) return;
+        key = entry.href;
+    } else if (!resources.has(key)) {
+        return;
+    }
+    event.respondWith(caches.match(key, { cacheName }).then(cached => cached || fetch(request)));
+});
