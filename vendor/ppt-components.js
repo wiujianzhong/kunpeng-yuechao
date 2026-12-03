@@ -4,6 +4,7 @@ const pptComponents = (() => {
         export:  ['./vendor/pptxgen.bundle.js?v=3.12.0-r9.1', 'PptxGenJS', 'PPT 生成'],
         processMeta: ['./vendor/ppt-process-meta.js?v=11', 'pptProcessMeta', '工序标记'],
         processCodec: ['./vendor/ppt-process-codec.js?v=11', 'pptProcessCodec', '工序文件'],
+        guide: ['./vendor/ppt-guide.js?v=11.1', 'pptGuide', '使用图解'],
         processUI: ['./vendor/ppt-process-ui.js?v=11', 'pptProcessUI', '工序工具箱'],
         pinyin:  ['./vendor/pinyin-pro.js?v=3.18.6', 'pinyinPro', '拼音']
     };
@@ -32,58 +33,29 @@ const pptComponents = (() => {
     return { load };
 })();
 
-// 管理员长按「更多」的页脚。日常编辑不会载入工序管理界面。
+// 普通编辑不加载工序工具箱；菜单和已有直达链接共用同一入口。
 (() => {
-    const entry = document.querySelector('#tool-more footer');
-    if (!entry) return;
-    let timer;
-    let start;
+    const menu = document.getElementById('tool-more');
+    const entry = document.getElementById('open-process-tools');
     let opening = false;
-    function cancel() { clearTimeout(timer); start = null; }
     async function open() {
-        cancel();
         if (opening) return;
         opening = true;
+        if (entry) entry.disabled = true;
         try {
             await pptComponents.load('processUI');
+            if (menu.open) {
+                menu.open = false;
+                menu.querySelector('summary').focus({preventScroll: true});
+            }
             window.pptProcessUI.open();
         } catch (error) { alert(error.message); }
-        finally { opening = false; }
+        finally {
+            opening = false;
+            if (entry) entry.disabled = false;
+        }
     }
-    entry.tabIndex = 0;
-    entry.style.userSelect = 'none';
-    entry.style.webkitUserSelect = 'none';
-    entry.style.webkitTouchCallout = 'none';
-    entry.addEventListener('pointerdown', event => {
-        cancel();
-        if (!event.isPrimary || event.button !== 0) return;
-        start = { x: event.clientX, y: event.clientY };
-        timer = setTimeout(() => {
-            // 弹窗出现时手指可能尚未松开。只拦截这次长按派生的点击。
-            function disarm() {
-                window.removeEventListener('click', consume, true);
-                window.removeEventListener('pointerdown', disarm, true);
-                window.removeEventListener('keydown', disarm, true);
-            }
-            function consume(click) {
-                disarm();
-                click.preventDefault();
-                click.stopImmediatePropagation();
-            }
-            window.addEventListener('click', consume, true);
-            window.addEventListener('pointerdown', disarm, true);
-            window.addEventListener('keydown', disarm, true);
-            open();
-        }, 700);
-    });
-    entry.addEventListener('pointermove', event => {
-        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) cancel();
-    });
-    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) entry.addEventListener(type, cancel);
-    entry.addEventListener('contextmenu', event => event.preventDefault());
-    entry.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
-    });
+    entry?.addEventListener('click', open);
     if (new URLSearchParams(location.search).get('process-tools') === '1') {
         document.addEventListener('DOMContentLoaded', () => {
             const intro = document.getElementById('ppt-welcome');

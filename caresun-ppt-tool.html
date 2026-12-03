@@ -27,7 +27,7 @@
             }
         })();
     </script>
-    <script src="./vendor/ppt-components.js?v=11" defer></script>
+    <script src="./vendor/ppt-components.js?v=11.1" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
     <script src="./vendor/ppt-import-workspace.js?v=11" defer></script>
@@ -367,7 +367,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 #pptx-replacement-file { font-weight: 650; overflow-wrap: anywhere; }
 @media (max-width: 420px) { .ppt-import-card { padding: 18px; } .ppt-import-actions button { flex: 1 1 auto; } }
 </style>
-    <script defer src="./vendor/ppt-welcome.js" data-brand="caresun"></script>
+    <script defer src="./vendor/ppt-welcome.js?v=11.1" data-brand="caresun"></script>
 </head>
 <body class="bg-gray-50 min-h-screen">
 <noscript>
@@ -461,12 +461,13 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 <details id="tool-more">
                     <summary>更多</summary>
                     <div class="workspace-panel">
+                        <button type="button" id="open-process-tools" aria-haspopup="dialog">高级功能</button>
                         <button type="button" id="extract-pptx-text-btn" onclick="this.closest('details').open = false; triggerPPTXTextExtract()">提取文字</button>
                         <button type="button" id="language-toggle" data-language-toggle>切换为拼音</button>
-                        <a href="./jiaxin-ppt-web/terms.html">使用说明</a>
+                        <a href="./jiaxin-ppt-web/terms.html">源码与支持</a>
                         <a href="./jiaxin-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.03 R11.0</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.03 R11.1</span></footer>
                     </div>
                 </details>
             </nav>
@@ -672,7 +673,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'jx_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.03 R11.0';
+        const RUNTIME_BUILD = '2026.12.03 R11.1';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');

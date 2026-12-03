@@ -8,13 +8,13 @@ const brandFiles = isJiaxin
 const brandDir = isJiaxin ? 'jiaxin-ppt-web' : 'texhong-ppt-web';
 const rootEntry = entry.pathname.endsWith('/');
 const cachePrefix = 'xiaowu-ppt:' + app + ':' + entry.pathname + ':';
-const cacheName = cachePrefix + '2026.12.03-R11.0';
+const cacheName = cachePrefix + '2026.12.03-R11.1';
 
 const files = [
-    'vendor/tailwindcss-cdn.js', 'vendor/ppt-components.js?v=11',
+    'vendor/tailwindcss-cdn.js', 'vendor/ppt-components.js?v=11.1',
     'vendor/ppt-process-meta.js?v=11', 'vendor/ppt-process-codec.js?v=11', 'vendor/ppt-process-ui.js?v=11',
     'vendor/pptxgen.bundle.js?v=3.12.0-r9.1', 'vendor/jszip.min.js', 'vendor/pinyin-pro.js?v=3.18.6',
-    'vendor/ppt-welcome.js', 'vendor/ppt-video-poster.js', 'vendor/ppt-import-workspace.js?v=11',
+    'vendor/ppt-welcome.js?v=11.1', 'vendor/ppt-video-poster.js', 'vendor/ppt-import-workspace.js?v=11',
     'vendor/ppt-offline.js?v=10.3', 'vendor/ppt-artwork-signatures.png', 'vendor/ppt-studio-ad.js?v=10.2',
     brandDir + (rootEntry ? '/site.webmanifest' : '/pages.webmanifest'),
     brandDir + '/icon-192.png', brandDir + '/icon-512.png', ...brandFiles
@@ -23,6 +23,11 @@ const ads = ['01-shift-reports.webp', '02-spare-part.webp', '03-team-training.we
     .map(name => 'vendor/studio-ads/' + name);
 const fileUrl = path => new URL(path, directory).href;
 const resources = new Set([...files, ...ads].map(fileUrl));
+// 图解只缓存用户实际打开的页面和配图，不占用首页或离线安装的网络。
+const guideFiles = new Set([
+    'vendor/ppt-guide.js?v=11.1',
+    ...['01-add','02-edit','03-import','04-save','05-tools','06-offline'].map(name => 'vendor/ppt-guide/' + name + '.webp')
+].map(fileUrl));
 const preload = url => new Request(url, { cache: 'no-cache', priority: 'low' });
 
 self.addEventListener('install', event => {
@@ -63,6 +68,18 @@ self.addEventListener('fetch', event => {
     if (request.mode === 'navigate') {
         if (url.pathname !== entry.pathname && !(rootEntry && url.pathname === entry.pathname + 'index.html')) return;
         key = entry.href;
+    } else if (guideFiles.has(key)) {
+        event.respondWith((async () => {
+            const cached = await caches.match(request, { cacheName });
+            if (cached) return cached;
+            const response = await fetch(request);
+            if (response.ok) {
+                const copy = response.clone();
+                event.waitUntil(caches.open(cacheName).then(cache => cache.put(request, copy)).catch(() => {}));
+            }
+            return response;
+        })());
+        return;
     } else if (!resources.has(key)) {
         return;
     }
