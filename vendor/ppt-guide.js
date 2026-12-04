@@ -8,7 +8,7 @@
         },
         {
             title: '写清问题发生在哪儿', image: '02-edit', alt: '填写问题描述和一次添加两页的操作示例',
-            body: '在工序栏填上工序或分厂名称，在照片下写明位置和问题。同一道工序尽量使用同一个名称，后面拆分报告更方便。',
+            body: '在工序栏填上工序或分厂名称，在照片下写明位置和问题。拆分时，这里的名称可用作工序名。',
             tip: '需要多页时，在加页横条右侧输入数量。例如输入 10，再点「添加 10 页」。'
         },
         {
@@ -22,8 +22,8 @@
             tip: '苹果可在「文件」App 的下载位置查找；安卓可在当前浏览器的下载记录里查找。保存的是 .pptx 文件。'
         },
         {
-            title: '按工序分发，再收回汇总', image: '05-tools', alt: '工序工具箱的拆分总报告与汇总整改入口',
-            body: '在「更多」点「高级功能」。选总报告后可按工序小标题拆分；同一页跨工序时，点下一道工序的第一张照片，选「从这里开始」。',
+            title: '按工序分发，再收回汇总', image: '05-tools', alt: '原第5页从左右照片之间分开，第9张留在第1组，第10张和第11张接入第2组',
+            body: '在「更多 → 高级功能」选择总报告。点缩略图可放大。标出每组最后一页或最后一张照片，再确认各组的工序名。',
             tip: '汇总时再选同一份原始总报告，然后添加各工序交回的整改 PPT。'
         },
         {
@@ -97,7 +97,7 @@
             image.addEventListener('error', () => {
                 figure.replaceChildren(textElement('figcaption', '当前配图未能加载，可按本页文字操作。'));
             }, { once: true });
-            image.src = './vendor/ppt-guide/' + slide.image + '.webp';
+            image.src = './vendor/ppt-guide/' + slide.image + '.webp' + (slide.image === '05-tools' ? '?v=12' : '');
             figure.append(image);
             sheet.append(figure, textElement('p', slide.tip, 'ppt-guide-tip'));
         } else {

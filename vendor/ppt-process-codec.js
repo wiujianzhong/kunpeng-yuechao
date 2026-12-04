@@ -40,7 +40,7 @@
         return { ...first, paired: true, right: second.left, pairId: second.id };
     }
 
-    async function read(file) {
+    async function read(file, { preview = false } = {}) {
         await pptComponents.load('zip');
         const zip = await JSZip.loadAsync(file);
         const [paths, declaredSize, toolReport, meta] = await Promise.all([
@@ -53,7 +53,11 @@
         const units = [];
         let divider = null;
         function takeHeading(heading) {
-            if (divider && heading && divider.heading !== heading) units.push(divider);
+            if (divider) {
+                // 旧分发记录曾把相邻的章节标题吸收到照片页；手动拆分要保留这张原页。
+                divider.legacyOmitted = !heading || divider.heading === heading;
+                units.push(divider);
+            }
             const name = heading || divider?.heading || '';
             divider = null;
             return name;
@@ -100,7 +104,8 @@
             if (!tag && !media.pictures.length && bodyTexts.length && bodyTexts.every(t => endText(t.text))) continue;
             if (media.hasOriginalMedia || media.hasFullPageImage) { whole('原版图文', top); continue; }
             const ordered = orderedPictures(media.pictures);
-            let heading = ordered.length ? headingAbove(texts, Math.min(...ordered.map(p => p.y)), size.height) : top;
+            const firstImageY = ordered.length ? Math.min(...ordered.map(p => p.y)) : 0;
+            let heading = ordered.length ? headingAbove(texts, firstImageY, size.height) : top;
             if (!ordered.length) {
                 const single = bodyTexts.length === 1 && bodyTexts[0];
                 if (!tag && single && single.text.length <= 40 && !/[。！？；\n]/.test(single.text)
@@ -120,7 +125,13 @@
                 return !!getPPTXFirstNode(shape, 'custGeom') || (geometry && !['rect', 'line'].includes(geometry)
                     && !isPPTXTemplateOrTextShape(shape, size));
             })) { whole('含图形标注的原页', heading); continue; }
-            const captions = bodyTexts.filter(t => t.text !== heading);
+            // 左右各有小标题时，候选名按照片位置提取。只有一个小标题时整页共用。
+            const subheads = texts.filter(t => t.cy < firstImageY && t.y < size.height * 0.36
+                && t.w < size.width * 0.6 && t.text.length <= 100 && !genericTop(t.text) && !endText(t.text));
+            const photoHeads = ordered.map(pic => subheads.filter(t => t.cx >= pic.x && t.cx <= pic.x + pic.w)
+                .sort((a, b) => b.y - a.y)[0]);
+            const hasColumnHeads = new Set(photoHeads.filter(Boolean)).size > 1;
+            const captions = bodyTexts.filter(t => t.text !== heading && !(hasColumnHeads && photoHeads.includes(t)));
             heading = takeHeading(heading);
             const shared = ordered.length === 2 ? findPPTXSharedDescriptionText(ordered, captions) : null;
             const editRow = getPPTXEditRow([...ordered], texts, size, toolReport);
@@ -146,11 +157,17 @@
             } else {
                 if (tag && tag.ids.length !== sides.length) fail();
                 sides.forEach((left, idx) => units.push({ ...base, id: tag?.ids[idx] || 'p' + page + 's' + (idx + 1),
-                    heading, left }));
+                    heading: hasColumnHeads ? photoHeads[idx]?.text || heading : heading, left }));
             }
         }
         if (divider) units.push(divider);
-        return { units, meta, slideSize: size };
+        const report = { units, meta, slideSize: size };
+        if (preview) {
+            await pptComponents.load('processPreview');
+            report.pages = paths.map((_, i) => ({ page: i + 1 }));
+            report.preview = window.pptSlidePreview.create(source, paths);
+        }
+        return report;
     }
 
     function pagesFor(units, group) {
