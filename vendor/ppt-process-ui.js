@@ -17,19 +17,22 @@
       .help,.muted{margin:6px 0;color:#506257;font-size:14px}.file{overflow-wrap:anywhere}.line,.actions{flex-wrap:wrap}
       ol,ul{list-style:none;margin:0;padding:0}
       #proc-list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-      .page-card,.name-card{border:1px solid #cad6cf;border-radius:9px;min-width:0;overflow:hidden;background:white}
+      .page-card,.name-card{border:1px solid #cad6cf;border-radius:9px;min-width:0;overflow:hidden;background:var(--group-background,white)}
+      .page-card{background:var(--page-background,white)}
       .page-preview{display:block;width:100%;padding:0;border:0;border-radius:0;background:#eef2ef;color:#344c3d}
       .canvas{width:100%;overflow:hidden;display:grid;place-items:center;position:relative}
       .canvas:empty::before{content:"正在显示预览…";font-size:12px;color:#526258}
       .canvas svg{display:block;width:100%;height:auto}
       .page-meta,.page-choices{padding:5px 8px}.page-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px}
-      .page-meta span{color:#57665d}.page-choices{display:flex;flex-wrap:wrap;gap:4px;padding-top:0}
+      .page-meta span{color:#57665d}.page-choices{display:grid;grid-template-columns:repeat(var(--photo-columns,1),minmax(0,1fr));gap:4px;padding-top:0}
       .bands{display:flex;height:6px}.band{flex:1;background:var(--group-color,#d4dbd5)}
       .page-choices button,.detail button,.name-card .suggestion{padding:4px 7px;min-height:36px;font-size:13px}
-      .chip{border-left:4px solid var(--group-color,#556)!important}
-      .chip[aria-pressed=true],.page-cut[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor;font-weight:650;background:#eef4ef}
-      .page-cut{width:100%}.choice-title{color:#273d31;font-weight:600}
-      .detail{border-top:1px solid #dbe4df;padding:9px 0}.detail .actions{margin-top:5px}
+      .chip{background:var(--group-color);border-color:var(--group-color);color:#fff;font-weight:650}
+      .chip[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}
+      .page-cut[aria-pressed=true]{box-shadow:inset 0 0 0 1px currentColor;font-weight:650;background:#eef4ef}
+      .page-cut{grid-column:1/-1;width:100%}.choice-title{color:#273d31;font-weight:600}
+      .page-choices .chip{font-size:12px;overflow-wrap:anywhere}
+      .detail{background:var(--group-background);border-left:4px solid var(--group-color);border-radius:8px;margin-top:6px;padding:9px 8px}.detail .actions{margin-top:5px}
       .detail img{width:52px;height:50px;object-fit:contain;background:#eef2ef;border-radius:4px}.detail .caption{flex:1;min-width:0;overflow-wrap:anywhere}
       .detail .photo-zoom{display:block;line-height:0;min-height:0;padding:0;cursor:zoom-in}.photo-zoom img{display:block}
       .detail .photo-zoom[aria-expanded=true]{width:100%;cursor:zoom-out}.photo-zoom[aria-expanded=true] img{width:100%;height:auto;max-height:65vh}
@@ -67,7 +70,10 @@
     const msg = $('#proc-message');
     let mode = 'split', original = null, sourceId = '', sourceName = '', busy = false;
     const cuts = new Set(), names = new Map(), pairs = new Map(), reports = new Map();
-    const colors = ['#b53a42','#28774e','#3268b2','#a66119','#8454a6','#117880'];
+    const colors = [
+        ['#a62d3b', '#f9d9dc'], ['#256d48', '#d1eddb'], ['#285da7', '#d6e6fa'],
+        ['#894b14', '#fae4ca'], ['#784695', '#ecdaf6'], ['#11686e', '#ccecee']
+    ];
     let phase = 'pages', observer = null, zoomed = null, originalFile = null;
     const zoom = $('#proc-zoom');
     const cards = new Map();
@@ -190,7 +196,12 @@
         toggle.setAttribute('aria-label','放大照片，'+label);toggle.append(img);parent.append(toggle);
     }
     function color(node, group) {
-        node.style.setProperty('--group-color', colors[(group.number - 1) % colors.length]);
+        const [accent, background] = groupColors(group);
+        node.style.setProperty('--group-color', accent);
+        node.style.setProperty('--group-background', background);
+    }
+    function groupColors(group) {
+        return colors[(group.number - 1) % colors.length];
     }
     function pageEntries() {
         const pages = new Map(original.pages.map(p => [p.page, []]));
@@ -246,10 +257,10 @@
     }
     function fillChoices(container, entries) {
         container.replaceChildren();
+        container.style.setProperty('--photo-columns', entries.length > 1 ? '2' : '1');
         if (!entries.length) {container.append(el('span','仅供预览','muted'));return;}
         entries.forEach(({unit,group}, i) => {
-            const end = unit.pairId || unit.id;
-            const label = itemName(unit,i,entries)+' · '+group.number+'组'+(cuts.has(end) ? ' ✓' : '');
+            const label = itemName(unit,i,entries)+'·'+group.number+'组';
             container.append(cutButton(unit,label,group,false));
         });
         const {unit,group} = entries[entries.length-1];
@@ -263,6 +274,7 @@
         const allUnits = manualGroups().flatMap(g=>g.units);
         entries.forEach(({unit,group}, i) => {
             const item = el('section','','detail'), line = el('div','','line'), actions = el('div','','actions');
+            color(item,group);
             const label='第'+page+'页'+itemName(unit,i,entries);
             addThumb(line,unit.left,label+(unit.paired?'，整改前':''));
             if(unit.paired) addThumb(line,unit.right,label+'，整改后');
@@ -310,10 +322,15 @@
     function refreshMarks() {
         if (!original || phase !== 'pages' || mode !== 'split') return;
         const pages = pageEntries();
-        for (const [page, {bands,choices}] of cards) {
+        for (const [page, {card,bands,choices}] of cards) {
             const entries = pages.get(page);
             bands.replaceChildren();
             for (const {group} of entries) {const band=el('span','','band');color(band,group);bands.append(band);}
+            const backgrounds = entries.map(({group}) => groupColors(group)[1]);
+            const stops = backgrounds.map((shade, i) =>
+                shade+' '+(i*100/backgrounds.length)+'%, '+shade+' '+((i+1)*100/backgrounds.length)+'%');
+            const background = new Set(backgrounds).size > 1 ? 'linear-gradient(to right,'+stops.join(',')+')' : backgrounds[0];
+            card.style.setProperty('--page-background',background || '');
             fillChoices(choices,entries);
         }
         if (zoomed !== null) zoomDetails(zoomed,pages.get(zoomed));
@@ -376,7 +393,7 @@
             preview.setAttribute('aria-label','放大原第'+page+'页');
             canvas.dataset.renderPage=page;sizeCanvas(canvas);preview.append(canvas);
             meta.append(el('strong','第 '+page+' 页'),el('span','点图放大'));
-            li.append(bands,preview,meta,choices);rows.append(li);cards.set(page,{bands,choices});
+            li.append(bands,preview,meta,choices);rows.append(li);cards.set(page,{card:li,bands,choices});
             if (observer) observer.observe(canvas);else draw(page,canvas);
         }
         refreshMarks();

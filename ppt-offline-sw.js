@@ -8,11 +8,11 @@ const brandFiles = isJiaxin
 const brandDir = isJiaxin ? 'jiaxin-ppt-web' : 'texhong-ppt-web';
 const rootEntry = entry.pathname.endsWith('/');
 const cachePrefix = 'xiaowu-ppt:' + app + ':' + entry.pathname + ':';
-const cacheName = cachePrefix + '2026.12.04-R12.0';
+const cacheName = cachePrefix + '2026.12.05-R12.1';
 
 const files = [
-    'vendor/tailwindcss-cdn.js', 'vendor/ppt-components.js?v=12',
-    'vendor/ppt-process-meta.js?v=11', 'vendor/ppt-process-codec.js?v=12', 'vendor/ppt-process-ui.js?v=12',
+    'vendor/tailwindcss-cdn.js', 'vendor/ppt-components.js?v=12.1',
+    'vendor/ppt-process-meta.js?v=11', 'vendor/ppt-process-codec.js?v=12.1', 'vendor/ppt-process-ui.js?v=12.1',
     'vendor/ppt-slide-preview.js?v=12',
     'vendor/pptxgen.bundle.js?v=3.12.0-r9.1', 'vendor/jszip.min.js', 'vendor/pinyin-pro.js?v=3.18.6',
     'vendor/ppt-welcome.js?v=11.1.1', 'vendor/ppt-video-poster.js', 'vendor/ppt-import-workspace.js?v=11',

@@ -27,7 +27,7 @@
             }
         })();
     </script>
-    <script src="./vendor/ppt-components.js?v=12" defer></script>
+    <script src="./vendor/ppt-components.js?v=12.1" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
     <script src="./vendor/ppt-import-workspace.js?v=11" defer></script>
@@ -467,7 +467,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <a href="./texhong-ppt-web/terms.html">源码与支持</a>
                         <a href="./texhong-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.04 R12.0</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.05 R12.1</span></footer>
                     </div>
                 </details>
             </nav>
@@ -675,7 +675,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'th_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.04 R12.0';
+        const RUNTIME_BUILD = '2026.12.05 R12.1';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -4281,21 +4281,23 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 hideLabel: sharedDesc,
                 reserveLabelSpace: sharedDesc
             });
-            await drawImagePanel(pptx, slide, {
-                label: sharedDesc ? '' : data.rightDesc || '',
-                img: data.rightImg,
-                video: data.rightVideo,
-                videoName: data.rightVideoName,
-                placeholder: '图片',
-                x: 5.05, y: 1.48, w: 4.15, h: sharedPanelHeight,
-                color: 'F28C32',
-                fill: 'FFF7ED',
-                imageBackground: 'FFF7ED',
-                labelGap: 0.1,
-                labelStyle: 'outline',
-                hideLabel: sharedDesc,
-                reserveLabelSpace: sharedDesc
-            });
+            if (!data.omitEmptyRight) {
+                await drawImagePanel(pptx, slide, {
+                    label: sharedDesc ? '' : data.rightDesc || '',
+                    img: data.rightImg,
+                    video: data.rightVideo,
+                    videoName: data.rightVideoName,
+                    placeholder: '图片',
+                    x: 5.05, y: 1.48, w: 4.15, h: sharedPanelHeight,
+                    color: 'F28C32',
+                    fill: 'FFF7ED',
+                    imageBackground: 'FFF7ED',
+                    labelGap: 0.1,
+                    labelStyle: 'outline',
+                    hideLabel: sharedDesc,
+                    reserveLabelSpace: sharedDesc
+                });
+            }
 
             if (sharedDesc) {
                 drawSharedDescriptionBox(pptx, slide, {

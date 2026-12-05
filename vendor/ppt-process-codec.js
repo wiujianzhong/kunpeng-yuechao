@@ -236,6 +236,7 @@
             await renderCompanySlide(deck, slide, {
                 processName: page.heading,
                 leftImg, rightImg,
+                omitEmptyRight: meta?.kind === 'split' && !first.paired && !second,
                 leftDesc: left?.title || '', rightDesc: right?.title || '',
                 pageNum: i + 1, total: pages.length
             }, assets);
