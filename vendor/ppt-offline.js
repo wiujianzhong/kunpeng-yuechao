@@ -51,40 +51,65 @@
         }
     }
 
+    // 同版本也重新取回离线文件。缓存由服务线程整批替换，断网时继续使用原文件。
+    function refreshFiles(worker) {
+        return new Promise((resolve, reject) => {
+            const channel = new MessageChannel();
+            function finish(ok) {
+                clearTimeout(timer);
+                channel.port1.close();
+                if (ok) resolve();
+                else reject(new Error('资源刷新失败'));
+            }
+            const timer = setTimeout(() => finish(false), 90000);
+            channel.port1.onmessage = event => finish(event.data === true);
+            worker.postMessage('refresh-ppt-files', [channel.port2]);
+        });
+    }
+
+    async function canRefresh(commit) {
+        if (repair || await window.preparePPTRefresh?.(commit)) return true;
+        alert('有内容尚未保存，已暂停刷新。请等草稿保存成功或先生成 PPT 备份。');
+        return false;
+    }
+
     // 普通 fetch 不属于导航，旧离线程序不会把它改成旧首页。独立更新页也走同一个入口。
     async function check() {
+        if (button.disabled) return;
         button.disabled = true;
         button.textContent = '正在检查…';
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 25000);
         try {
+            if (!await canRefresh(false)) return;
             const url = new URL(scope);
             url.searchParams.set('check', Date.now());
-            const response = await fetch(url, { cache: 'no-store' });
+            const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
             if (!response.ok) throw new Error('版本查询失败');
             const html = await response.text();
+            clearTimeout(timeout);
             const latest = html.match(/id="app-build">([0-9.]+ R[0-9.]+)</)?.[1];
             if (!latest) throw new Error('没有版本号');
-            if (latest === current) {
-                alert('当前已是最新版 ' + current);
-                return;
-            }
             if (repair) show('正在准备 ' + latest + '，完成后自动打开。');
-            button.textContent = '正在更新…';
-            if (supported) await register(latest);
-            if (repair) {
-                const target = new URL(scope);
-                target.searchParams.set('v', latest.replace(' ', '-'));
-                location.replace(target.href);
-            } else {
-                show('新版已就绪，刷新后使用 ' + latest);
-                alert('新版 ' + latest + ' 已就绪。请在草稿保存后刷新页面。');
+            button.textContent = '正在刷新…';
+            if (supported) {
+                const worker = await register(latest);
+                if (!repair && latest === current) await refreshFiles(worker);
             }
+            // 网络请求期间仍可以编辑，因此在离开页面前再确认一次草稿。
+            if (!await canRefresh(true)) return;
+            const target = new URL(repair ? scope : location.href);
+            target.searchParams.set('v', latest.replace(' ', '-'));
+            if (target.href === location.href) location.reload();
+            else location.replace(target.href);
         } catch {
             const message = '暂时无法更新，请检查网络后重试。已保存的草稿不受影响。';
             if (repair) show(message);
             else alert(message);
         } finally {
+            clearTimeout(timeout);
             button.disabled = false;
-            button.textContent = repair ? '重试' : '检查更新';
+            button.textContent = repair ? '重试' : '强制刷新';
         }
     }
     if (repair) {

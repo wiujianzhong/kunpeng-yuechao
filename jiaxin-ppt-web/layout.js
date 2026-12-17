@@ -24,13 +24,6 @@ function hasIssueContent(id, type) {
     return Boolean(window[type+'Image-'+id] || window[type+'Video-'+id] ||
         draftPendingMedia.has(getDraftMediaKey(id, type)) || document.getElementById(type+'Desc-'+id)?.value.trim());
 }
-function refreshLayoutAddButton(id) {
-    const node = pageNode(id);
-    const button = node.querySelector('.add-to-page');
-    const count = Number(node.dataset.layout);
-    button.hidden = isLayoutLocked(node) || count >= 3;
-    if (!button.hidden) button.textContent = '＋ 本页添加第 ' + (count + 1) + ' 个问题';
-}
 function applyIssueLayout(id, n, custom = false) {
     const node = pageNode(id);
     const paired = node.dataset.importSourceName || node.dataset.paired === 'true' || node.processSlide?.paired;
@@ -41,7 +34,7 @@ function applyIssueLayout(id, n, custom = false) {
     const locked = isLayoutLocked(node);
     const menu = node.querySelector('.page-layout-trigger');
     menu.hidden = locked;
-    menu.textContent = '本页 ' + count + ' 个';
+    menu.textContent = '本页 ' + count + ' 个问题';
     node.querySelector('.layout-custom-tag').hidden = locked || !custom;
     const remove = node.querySelector('[onclick^="removeIssue"]');
     if (remove) remove.hidden = Boolean(window.pptProcessReport);
@@ -50,7 +43,6 @@ function applyIssueLayout(id, n, custom = false) {
         const merge = slot.querySelector('.desc-merge-button');
         if (merge) merge.hidden = count !== 2 || i > 1 || !!paired;
     });
-    refreshLayoutAddButton(id);
     window.pptMobileView?.refresh(id);
 }
 function refreshLayoutControls() {
@@ -144,7 +136,6 @@ function mountLayoutPage(page) {
 function commitLayout(pages, n, message, anchor = null, undo = false) {
     const previous = { pages:getLayoutPages(), n:defaultLayout, anchor, screen:currentIssuePage };
     const saved = layoutUndo;
-    window.pptMobileView?.close();
     closeLayoutDialog();
     clearTimeout(draftSaveTimer);
     const keep = new Set(pages.map(p => p.id).filter(Boolean));
@@ -233,13 +224,7 @@ function openIssueLayout(id) {
     }
     showLayoutDialog('只改第 '+(index+1)+' 页','其他页仍按各自的设置排版。',choices);
 }
-function addProblemHere(id) {
-    const node = pageNode(id);
-    if (!node || isLayoutLocked(node)) return;
-    const n = Number(node.dataset.layout);
-    if (n<3) changeOnePage(pageList().indexOf(node),n+1,false,true);
-}
-function changeOnePage(index,n,follow,quick=false) {
+function changeOnePage(index,n,follow) {
     const pages = getLayoutPages(), p = pages[index];
     if (!p || p.locked) return;
     const before = pages.slice(0,index), rest = pages.slice(index+1);
@@ -279,7 +264,7 @@ function changeOnePage(index,n,follow,quick=false) {
             apply([build(entries.concat(items.slice(0,extra))), ...continueWith(remaining)],'已移入 '+extra+' 个问题')]);
     }
     actions.push(['先留空位，稍后填写',more]);
-    showLayoutDialog(quick?'添加本页第 '+n+' 个问题':'本页改为 '+n+' 个问题',
+    showLayoutDialog('本页改为 '+n+' 个问题',
         '新加照片不影响其他页。'+(move?'移入已有问题时，说明和标注一起移动。':''), actions);
 }
 layoutResult.querySelector('button').onclick = () => {

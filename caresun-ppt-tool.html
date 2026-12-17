@@ -27,15 +27,15 @@
             }
         })();
     </script>
-    <script src="./vendor/ppt-components.js?v=13.1" defer></script>
+    <script src="./vendor/ppt-components.js?v=13.3" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
-    <script src="./vendor/ppt-import-workspace.js?v=13.1" defer></script>
-    <link rel="stylesheet" href="./jiaxin-ppt-web/layout.css?v=13.1">
-    <link rel="stylesheet" href="./jiaxin-ppt-web/mobile-view.css?v=13.1">
-    <script src="./jiaxin-ppt-web/layout.js?v=13.1" defer></script>
-    <script src="./jiaxin-ppt-web/mobile-view.js?v=13.1" defer></script>
-    <script src="./jiaxin-ppt-web/preview.js?v=13.1" defer></script>
+    <script src="./vendor/ppt-import-workspace.js?v=13.3" defer></script>
+    <link rel="stylesheet" href="./jiaxin-ppt-web/layout.css?v=13.3">
+    <link rel="stylesheet" href="./jiaxin-ppt-web/mobile-view.css?v=13.3">
+    <script src="./jiaxin-ppt-web/layout.js?v=13.3" defer></script>
+    <script src="./jiaxin-ppt-web/mobile-view.js?v=13.3" defer></script>
+    <script src="./jiaxin-ppt-web/preview.js?v=13.3" defer></script>
     <script src="./vendor/ppt-studio-ad.js?v=10.2" defer></script>
     <style>
         body {
@@ -148,27 +148,6 @@
         }
         .preview-actions .clear-image { color: #a63727; background: #fff6f3; border-color: #f5e0dc; }
         .preview-actions button:hover { filter: brightness(.97); }
-        .photo-zoom {
-            position: absolute;
-            right: 0;
-            top: 0;
-            display: flex;
-            justify-content: flex-end;
-            align-items: flex-start;
-            width: 40px;
-            height: 40px;
-            padding: 5px;
-            border-radius: 6px;
-        }
-        .photo-zoom svg {
-            width: 24px;
-            height: 24px;
-            color: white;
-            background: rgba(14, 31, 42, .68);
-            border-radius: 6px;
-            padding: 4px;
-        }
-        .single-preview video:not(.hidden) ~ .photo-zoom { display: none; }
         .drop-zone.uploaded {
             border-style: solid;
             background: #f8fafc;
@@ -198,9 +177,10 @@
             opacity: 0;
             pointer-events: none;
         }
-        .modal-panel {
+        #modal-drag-handle {
             touch-action: none;
         }
+        html.photo-viewer-open { overflow: hidden; }
         #photo-viewer-modal {
             position: fixed;
             inset: 0;
@@ -208,17 +188,16 @@
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
-            background: rgba(0, 0, 0, 0.94);
+            overscroll-behavior: contain;
+            touch-action: pinch-zoom;
+            background: #000;
             cursor: zoom-out;
         }
         #photo-viewer-modal.open { display: flex; }
         #photo-viewer-image {
             display: block;
-            max-width: 100%;
-            max-height: 100%;
-            width: auto;
-            height: auto;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
         }
         .photo-viewer-close {
@@ -329,7 +308,9 @@
 .desktop-entry a[download] { color: #166534; text-decoration: underline; }
 html[lang="zh-CN"] .title-tool-name { white-space: nowrap; }
 html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
-#file-name-panel { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+#file-name-panel { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+#ppt-image-fit-tip { color: #475569; font-size: 13px; line-height: 1.5; }
+#ppt-image-fit-tip.crop-warning { color: #c2410c; }
 #workspace-header {
     position: relative; display: flex; align-items: center; flex-wrap: wrap;
     justify-content: space-between; gap: 10px 16px; margin-bottom: 16px;
@@ -496,9 +477,9 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <button type="button" id="language-toggle" data-language-toggle>切换为拼音</button>
                         <a href="./jiaxin-ppt-web/terms.html">源码与支持</a>
                         <a href="./jiaxin-ppt-web/privacy.html">隐私说明</a>
-                        <button type="button" id="check-ppt-update" hidden>检查更新</button>
+                        <button type="button" id="check-ppt-update" hidden>强制刷新</button>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.17 R13.2</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.18 R13.3</span></footer>
                     </div>
                 </details>
             </nav>
@@ -620,18 +601,34 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         </div>
     </div>
     <div id="file-name-modal" class="hidden fixed inset-0 z-50 bg-black/40 items-center justify-center px-4">
-        <div id="file-name-panel" class="modal-panel bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div id="modal-drag-handle" class="px-5 py-4 bg-slate-800 text-white cursor-move">
+        <div id="file-name-panel" class="flex flex-col bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div id="modal-drag-handle" class="shrink-0 px-5 py-4 bg-slate-800 text-white cursor-move">
                 <h3 class="font-semibold">命名PPT</h3>
             </div>
-            <div class="p-5">
+            <div id="ppt-export-fields" class="min-h-0 overflow-y-auto overscroll-contain px-5 pt-5 pb-2">
                 <label for="ppt-file-name" class="block text-sm font-medium text-gray-600 mb-2">文件名称</label>
                 <div class="flex gap-2">
                     <input id="ppt-file-name" type="text" class="min-w-0 flex-1 px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
                 </div>
                 <p id="ppt-name-help" class="text-sm text-slate-600 mt-2">默认文件名含生成日期，可自行修改。</p>
-                <details id="ppt-export-settings" class="mt-4">
+                <div class="mt-4">
+                    <label for="ppt-image-fit-mode" class="block text-sm font-medium text-gray-600 mb-2">照片呈现（仅影响这次导出）</label>
+                    <select id="ppt-image-fit-mode" aria-describedby="ppt-image-fit-tip" class="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white text-gray-700 outline-none focus:ring-2 focus:ring-green-500" onchange="syncPPTImageFitControls()">
+                        <option value="balanced" selected>始终调整</option>
+                        <option value="contain">完整不变形</option>
+                    </select>
+                    <p id="ppt-image-fit-tip" class="mt-2" role="status"></p>
+                </div>
+                <details id="ppt-export-settings" class="mt-2" ontoggle="if (this.open) this.scrollIntoView({ block: 'nearest' })">
                     <summary class="cursor-pointer py-2 text-sm font-semibold text-gray-700">更多设置</summary>
+                    <div id="ppt-image-distortion-row" class="mt-2 mb-4">
+                        <div class="flex items-center justify-between text-sm text-gray-600">
+                            <label for="ppt-image-distortion">变形量上限</label>
+                            <span id="ppt-image-distortion-value" class="font-semibold text-green-700">45%</span>
+                        </div>
+                        <input id="ppt-image-distortion" type="range" min="20" max="50" value="45" class="mt-2 w-full accent-green-600" oninput="syncPPTImageFitControls()">
+                        <p class="text-xs text-slate-600">调整照片比例后居中裁剪，原图和视频不变。</p>
+                    </div>
                     <div id="ppt-compress-row" hidden class="mt-2">
                         <label class="flex items-center gap-3 text-sm text-gray-700">
                             <input id="ppt-compress-images" type="checkbox" class="h-4 w-4 accent-emerald-600">
@@ -647,27 +644,11 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                             </span>
                         </label>
                     </div>
-                    <div class="mt-5 border-t border-gray-100 pt-4">
-                        <label for="ppt-image-fit-mode" class="block text-sm font-medium text-gray-600 mb-2">照片呈现（仅影响这次导出）</label>
-                        <select id="ppt-image-fit-mode" class="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white text-sm text-gray-700 outline-none focus:ring-2 focus:ring-green-500" onchange="syncPPTImageFitControls()">
-                            <option value="contain" selected>完整不变形</option>
-                            <option value="balanced">适中调整</option>
-                        </select>
-                        <div id="ppt-image-distortion-row" class="mt-3">
-                            <div class="flex items-center justify-between text-sm text-gray-600">
-                                <label for="ppt-image-distortion">变形量</label>
-                                <span id="ppt-image-distortion-value" class="font-semibold text-green-700">45%</span>
-                            </div>
-                            <input id="ppt-image-distortion" type="range" min="20" max="50" value="45" class="mt-2 w-full accent-green-600" oninput="syncPPTImageFitControls()">
-                        </div>
-                        <p id="ppt-image-fit-tip" class="mt-2 text-xs text-gray-400"></p>
-                        <p class="mt-1 text-xs text-gray-400">视频保持原样；工具内的图片预览和原图不会改变。</p>
-                    </div>
                 </details>
-                <div class="flex justify-end gap-3 mt-5">
-                    <button onclick="cancelFileNameDialog()" class="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">取消</button>
-                    <button onclick="confirmFileNameDialog()" class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">开始生成</button>
-                </div>
+            </div>
+            <div class="shrink-0 flex justify-end gap-3 px-5 py-4 border-t border-slate-100">
+                <button onclick="cancelFileNameDialog()" class="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50">取消</button>
+                <button onclick="confirmFileNameDialog()" class="px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700">开始生成</button>
             </div>
         </div>
     </div>
@@ -697,6 +678,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         let draftDBPromise = null;
         let draftBlobsNeedBuffers = false;
         let draftSaveTimer = null;
+        let draftRevision = 0;
+        let savedDraftRevision = 0;
         let isRestoringDraft = false;
         let draftAvailable = false;
         let defaultProcessTitle = '';
@@ -721,7 +704,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'jx_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.17 R13.2';
+        const RUNTIME_BUILD = '2026.12.18 R13.3';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -958,26 +941,47 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         function scheduleDraftSave(delay = 450) {
             if (!draftAvailable || isRestoringDraft) return;
             clearTimeout(draftSaveTimer);
+            draftRevision++;
             draftSaveTimer = setTimeout(() => saveLocalDraft(), delay);
         }
 
         async function saveLocalDraft() {
-            if (!draftAvailable || isRestoringDraft) return;
+            if (!draftAvailable || isRestoringDraft) return false;
+            clearTimeout(draftSaveTimer);
+            const revision = ++draftRevision;
             const draft = collectDraftState();
             try {
                 if (draft.issues.length === 0 && !draft.source) {
                     await runDraftRequest(DRAFT_META_STORE, 'readwrite', store => store.delete(DRAFT_ID));
                     updateDraftStatus('💾 自动草稿已开启：照片和描述会保存到本机');
-                    return;
+                    savedDraftRevision = revision;
+                    return true;
                 }
                 await runDraftRequest(DRAFT_META_STORE, 'readwrite', store => store.put(draft));
+                savedDraftRevision = revision;
                 updateDraftStatus(unsavedMediaKeys.size
                     ? `⚠️ 有 ${unsavedMediaKeys.size} 张照片未能保存到本机，请先生成PPT备份`
                     : `💾 草稿已保存 ${formatDraftTime(draft.savedAt)} · ${describeDraftPages(draft)}`);
+                return !unsavedMediaKeys.size;
             } catch (error) {
                 console.warn('草稿保存失败', error);
                 updateDraftStatus('⚠️ 草稿保存失败，请尽快生成PPT备份');
+                return false;
             }
+        }
+
+        // 仅保存本窗口还没落盘的修改。空闲的旧标签页不能覆盖另一窗口刚保存的报告。
+        async function preparePPTRefresh(commit) {
+            const busy = () => pendingMediaTasks || isRestoringDraft || draftPendingMedia.size || unsavedMediaKeys.size;
+            if (busy()) return false;
+            if (!draftAvailable) {
+                const draft = collectDraftState();
+                return !draft.issues.length && !draft.source;
+            }
+            // 下载期间还可以继续输入，最后离开页面前才强制写入最近的文字。
+            if (!commit) return true;
+            if (savedDraftRevision !== draftRevision && !await saveLocalDraft()) return false;
+            return !busy() && savedDraftRevision === draftRevision;
         }
 
         async function writeDraftMedia(record) {
@@ -3100,7 +3104,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     if (window[`${type}Image-${issueId}`]) batchImages.push(document.getElementById(`${type}-img-${issueId}`)?.src || '');
                     if (video) batchImages.push(video);
                 }
-                refreshLayoutAddButton(issueId);
                 window.pptMobileView?.refresh(issueId);
             });
             updateBatchPreview();
@@ -3184,7 +3187,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const issueHtml = `
                 <div id="issue-${issueId}" class="bg-white rounded-lg shadow p-4">
                     <div class="flex justify-between items-center gap-2 mb-3">
-                        <div class="flex min-w-0 items-center gap-2">
+                        <div class="issue-heading flex min-w-0 items-center gap-2">
                             <span class="issue-page-label shrink-0 font-semibold text-gray-700">第 ${issueId} 页PPT</span>
                             <button type="button" class="page-layout-trigger" onclick="openIssueLayout(${issueId})" aria-haspopup="dialog"></button>
                             <span class="layout-custom-tag" hidden>单独设置</span>
@@ -3276,11 +3279,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                                     <p class="mt-2 text-xs font-bold text-amber-600">建议使用横屏照片</p>
                                 </div>
                                 <div id="${type}-preview-${issueId}" class="hidden single-preview">
-                                    <img id="${type}-img-${issueId}" class="image-preview" onclick="openPhotoViewer(event, ${issueId}, '${type}')" title="点击查看完整照片">
+                                    <img id="${type}-img-${issueId}" class="image-preview" onclick="openPhotoViewer(event, ${issueId}, '${type}')" alt="查看第 ${index+1} 张完整照片" title="点击查看完整照片">
                                     <video id="${type}-video-${issueId}" class="image-preview hidden" controls muted playsinline></video>
-                                    <button type="button" class="photo-zoom" aria-label="放大第 ${index+1} 张照片" onclick="openPhotoViewer(event, ${issueId}, '${type}')">
-                                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>
-                                    </button>
                                 </div>
                             </div>
                             <div class="preview-actions">
@@ -3293,7 +3293,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                             </div>
                         </div>`).join('')}
                     </div>
-                    <button type="button" class="add-to-page" hidden onclick="addProblemHere(${issueId})"></button>
                 </div>
             `;
             
@@ -3330,8 +3329,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 setIssueProcessFillState(issueId, false);
                 scheduleDraftSave();
             });
-            PPT_SLOTS.map(type => type + 'Desc').forEach(prefix => {
-                document.getElementById(`${prefix}-${issueId}`)?.addEventListener('input', () => handleIssueDescriptionInput(issueId, prefix));
+            PPT_SLOTS.forEach(type => {
+                document.getElementById(`${type}Desc-${issueId}`)?.addEventListener('input', () => handleIssueDescriptionInput(issueId, type));
             });
             updateIssueDescriptionMergeButtons(issueId);
             if (renumber && !isRestoringDraft) renumberIssues();
@@ -3633,12 +3632,11 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             window.pptMobileView?.refresh(issueId);
         }
 
-        function openPhotoViewer(event, issueId, type, original = false) {
+        function openPhotoViewer(event, issueId, type) {
             event.preventDefault();
             event.stopPropagation();
             const source = window[`${type}Image-${issueId}`];
             if (!source) return;
-            if (!original && window.pptMobileView?.open(event, issueId, type)) return;
             return enqueueMediaTask(async () => {
                 setMediaProgress('正在打开照片…');
                 const blob = await readMediaBlob(source);
@@ -3646,6 +3644,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 photoViewerUrl = URL.createObjectURL(blob);
                 const modal = document.getElementById('photo-viewer-modal');
                 document.getElementById('photo-viewer-image').src = photoViewerUrl;
+                document.documentElement.classList.add('photo-viewer-open');
                 modal.classList.add('open');
                 modal.setAttribute('aria-hidden', 'false');
             });
@@ -3655,12 +3654,17 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             event?.preventDefault();
             event?.stopPropagation();
             const modal = document.getElementById('photo-viewer-modal');
+            document.documentElement.classList.remove('photo-viewer-open');
             modal.classList.remove('open');
             modal.setAttribute('aria-hidden', 'true');
             document.getElementById('photo-viewer-image').removeAttribute('src');
             if (photoViewerUrl) URL.revokeObjectURL(photoViewerUrl);
             photoViewerUrl = null;
         }
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && photoViewerUrl) closePhotoViewer(event);
+        });
 
         function clearSingleImage(event, issueId, type) {
             event.preventDefault();
@@ -3680,7 +3684,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             document.getElementById(`${type}-prompt-${issueId}`).classList.remove('hidden');
             const zone = document.getElementById(`${type}-zone-${issueId}`);
             zone.classList.remove('uploaded');
-            if (zone.closest('.jx-current')) window.pptMobileView?.close();
             refreshBatchImagesFromIssues();
         }
 
@@ -4427,11 +4430,12 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             btn.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg> 一键生成PPT';
         }
 
-        // 仅为本次导出生成适合PPT图片框的临时照片，不修改原图和页面预览。
+        // PPT 预览和每次打开生成弹窗共用默认值，单次调整不写回原图。
+        const DEFAULT_PPT_IMAGE_FIT = { imageFitMode: 'balanced', imageDistortion: 45 };
         function preparePPTImage(source, targetRatio, exportOptions, cache) {
             if (!source) return Promise.resolve(null);
-            const mode = exportOptions.imageFitMode || 'contain';
-            const distortion = Math.max(20, Math.min(50, Number(exportOptions.imageDistortion) || 45));
+            const mode = exportOptions.imageFitMode || DEFAULT_PPT_IMAGE_FIT.imageFitMode;
+            const distortion = Math.max(20, Math.min(50, Number(exportOptions.imageDistortion) || DEFAULT_PPT_IMAGE_FIT.imageDistortion));
             const variantKey = `${targetRatio.toFixed(4)}-${mode}-${distortion}`;
             let variants = cache.get(source);
             if (!variants) {
@@ -4957,11 +4961,11 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 const namedFromSource = importedPPTX?.file || document.querySelector('#issues-container > [data-import-source-name], #issues-container > [data-edit-source-name]');
                 document.getElementById('ppt-name-help').textContent = namedFromSource
                     ? '默认沿用原报告名称并加上日期，可自行修改。'
-                    : '默认使用首个填写的小标题和生成日期，可自行修改。';
+                    : '默认用首个已填小标题和生成日期，可修改。';
                 input.defaultValue = defaultName;
                 input.value = defaultName;
-                document.getElementById('ppt-image-fit-mode').value = 'contain';
-                document.getElementById('ppt-image-distortion').value = '45';
+                document.getElementById('ppt-image-fit-mode').value = DEFAULT_PPT_IMAGE_FIT.imageFitMode;
+                document.getElementById('ppt-image-distortion').value = DEFAULT_PPT_IMAGE_FIT.imageDistortion;
                 document.getElementById('ppt-bilingual-mode').checked = false;
                 document.getElementById('ppt-export-settings').open = false;
                 document.getElementById('ppt-compress-row').hidden = MOBILE_IMAGE_MODE || !getUploadedImageRefs(true).length;
@@ -4972,10 +4976,11 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 panel.dataset.y = '0';
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                setTimeout(() => {
+                document.getElementById('ppt-export-fields').scrollTop = 0;
+                if (!MOBILE_IMAGE_MODE) {
                     input.focus();
                     input.select();
-                }, 50);
+                }
             });
         }
 
@@ -5004,19 +5009,15 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function syncPPTImageFitControls() {
-            const mode = document.getElementById('ppt-image-fit-mode')?.value || 'contain';
-            const distortion = Number(document.getElementById('ppt-image-distortion')?.value || 0);
-            const row = document.getElementById('ppt-image-distortion-row');
-            const value = document.getElementById('ppt-image-distortion-value');
+            const adjust = document.getElementById('ppt-image-fit-mode').value === 'balanced';
+            const distortion = document.getElementById('ppt-image-distortion').value;
+            document.getElementById('ppt-image-distortion-value').textContent = `${distortion}%`;
+            document.getElementById('ppt-image-distortion-row').hidden = !adjust;
             const tip = document.getElementById('ppt-image-fit-tip');
-            if (!row || !value || !tip) return;
-            value.textContent = `${distortion}%`;
-            row.classList.toggle('hidden', mode === 'contain');
-            if (mode === 'contain') {
-                tip.textContent = '保留整张照片，四周以淡绿色补底，不裁不拉。';
-            } else {
-                tip.textContent = `最多 ${distortion}% 比例微调后居中裁剪，兼顾满铺与内容保留。`;
-            }
+            tip.classList.toggle('crop-warning', adjust);
+            tip.textContent = adjust
+                ? '竖屏照片可能会裁掉部分边缘。如需保留完整画面，请选择「完整不变形」重新生成。'
+                : '保留整张照片，空白处填充淡绿色。';
         }
 
         function makeFileNameDialogDraggable() {
@@ -5156,9 +5157,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             '默认文件名含生成日期，可自行修改。封面日期单独显示。': 'سۈكۈتتىكى ھۆججەت نامىدا بۈگۈنكى چېسلا بار. نامنى ئۆزگەرتەلەيسىز. چېسلا مۇقاۋىدا ئايرىم كۆرسىتىلىدۇ.',
             '照片呈现（仅影响这次导出）': 'رەسىم كۆرسىتىش (پەقەت بۇ قېتىمقى چىقىرىشقا تەسىر قىلىدۇ)',
             '完整不变形': 'تولۇق، شەكلى ئۆزگەرمەيدۇ',
-            '适中调整': 'ئوتتۇراھال تەڭشەش',
-            '变形量': 'شەكىل ئۆزگىرىش دەرىجىسى',
-            '视频保持原样；工具内的图片预览和原图不会改变。': 'سىن ئەسلى ھالىتىدە قالىدۇ؛ قورالدىكى رەسىم ئالدىن كۆرۈش ۋە ئەسلى رەسىم ئۆزگەرمەيدۇ.',
+            '始终调整': 'ھەمىشە تەڭشەش',
+            '变形量上限': 'شەكىل ئۆزگىرىشنىڭ يۇقىرى چېكى',
             '保存到桌面': 'ئۈستەل يۈزىگە ساقلاش',
             '查看完整照片': 'تولۇق رەسىمنى كۆرۈش',
             '关闭完整照片': 'تولۇق رەسىمنى تاقاش',
@@ -5370,7 +5370,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         window.addEventListener('appinstalled', hideInstalledEntries);
     })();
   </script>
-  <script async src="./vendor/ppt-offline.js?v=13.2" data-app="jiaxin"></script>
+  <script async src="./vendor/ppt-offline.js?v=13.3" data-app="jiaxin"></script>
   <script async src="https://xiaowustudio.cn/assets/analytics.js?v=20260710"></script>
 </body>
 </html>

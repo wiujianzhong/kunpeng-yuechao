@@ -1,4 +1,4 @@
-.jx-photo-pager, .jx-play { display: none; }
+.jx-play, .jx-pair-label { display: none; }
 
 /* 空白栏和只读栏没有操作按钮，同行的说明框仍与相邻照片对齐。 */
 @supports (grid-template-rows: subgrid) {
@@ -39,10 +39,9 @@
         scroll-margin-block: 12px 70px;
     }
     #issues-container .jx-mobile[data-layout="3"] .issue-media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #issues-container .jx-mobile[data-layout="1"] .issue-media-grid,
-    #issues-container .jx-mobile.jx-enlarged .issue-media-grid { grid-template-columns: minmax(0, 1fr); }
+    #issues-container .jx-mobile[data-layout="1"] .issue-media-grid { grid-template-columns: minmax(0, 1fr); }
     .jx-mobile .media-slot { min-width: 0; }
-    .jx-mobile .media-slot[hidden], .jx-enlarged .issue-media-grid .media-slot:not(.jx-current) { display: none; }
+    .jx-mobile .media-slot[hidden] { display: none; }
     .jx-mobile .media-drop-area {
         min-height: 58px;
         padding: 4px;
@@ -54,8 +53,7 @@
     .jx-mobile .media-drop-area:not(.uploaded) { font-size: 13px; color: #536477; }
     .jx-mobile .media-drop-area:not(.uploaded) p { font-size: 13px; line-height: 1.25; }
     .jx-mobile .media-drop-area:not(.uploaded) svg { width: 22px; height: 22px; }
-    .jx-mobile:not(.jx-enlarged) .media-drop-area:not(.uploaded) p + p:not(.mobile-upload-note),
-    .jx-mobile:not(.jx-enlarged) .desc-merge-button { display: none; }
+    .jx-mobile .media-drop-area:not(.uploaded) p + p:not(.mobile-upload-note) { display: none; }
     .jx-mobile .preview-actions { gap: 4px; padding-top: 5px; }
     .jx-mobile .preview-actions button { min-height: 34px; font-size: 13px; }
     .jx-mobile .issue-desc-row { margin-top: 6px; }
@@ -79,12 +77,17 @@
         padding: 7px;
         font-size: 16px;
         line-height: 1.4;
+        text-align: center;
+        resize: none;
         scroll-margin-block: 14px 100px;
     }
-    .jx-mobile:not(.jx-enlarged) .issue-desc-input { text-align: center; resize: none; }
-    .jx-mobile[data-layout="3"]:not(.jx-enlarged) .issue-desc-input { padding-inline: 2px; }
-    .jx-mobile:not(.jx-enlarged) .issue-desc-input::placeholder { font-size: 13px; }
-    .jx-mobile:not(.jx-enlarged) .jx-video .jx-play {
+    .jx-mobile[data-layout="3"] .issue-desc-input { padding-inline: 2px; }
+    .jx-mobile .issue-desc-input::placeholder { font-size: 13px; }
+    /* 操作只在编辑当前说明或已合并时出现，保持其余输入框全宽。 */
+    .jx-mobile .issue-desc-row:not(:focus-within) .desc-merge-button:not(.is-merged) { display: none; }
+    .jx-mobile .desc-merge-button { flex-basis: 42px; padding: 3px; overflow-wrap: anywhere; }
+
+    .jx-mobile .jx-video .jx-play {
         display: block;
         position: absolute;
         inset: 0;
@@ -94,27 +97,18 @@
         background: #24394a;
     }
 
-    /* 只有主动放大后才显示逐张切换；普通输入始终留在当前栏。 */
-    .jx-enlarged .media-drop-area.uploaded { display: block; padding: 0; aspect-ratio: auto; }
-    .jx-enlarged .single-preview { position: static; }
-    .jx-enlarged .single-preview .image-preview { height: auto; max-height: 48vh; aspect-ratio: auto; }
-    .jx-enlarged .desc-merge-button { font-size: 14px; }
-    .jx-mobile.jx-enlarged .jx-photo-pager { display: flex; gap: 6px; margin-top: 10px; }
-    .jx-mobile .jx-photo-pager button {
-        flex: 1;
-        padding: 4px;
-        min-height: 44px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        overflow-wrap: anywhere;
+    html.jx-video-open { overflow: hidden; }
+    .jx-mobile .single-preview.jx-playing { position: fixed; inset: 0; z-index: 100002; }
+    .jx-mobile .jx-playing video.image-preview { background: #000; }
+    .jx-mobile .jx-video .jx-playing .jx-play {
+        inset: max(12px, env(safe-area-inset-top)) 12px auto auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #334155;
     }
-    .jx-mobile .jx-photo-pager button { color: #1759c7; background: #eef5ff; }
-    .jx-mobile .jx-photo-pager button:disabled { opacity: .48; }
-    .jx-mobile .jx-photo-pager .jx-done { color: white; background: #2563eb; }
-    .jx-mobile[data-layout="1"] .jx-photo-pager :is(.jx-previous, .jx-next) { display: none; }
 
-    /* 翻页时仅保留一行操作。加页表单留在文末，大图与键盘编辑时释放屏幕。 */
+    /* 翻页时仅保留一行操作。加页表单留在文末，键盘编辑时释放屏幕。 */
     body > .container > .sticky { display: contents; }
     #ppt-output-actions {
         position: sticky;
@@ -135,8 +129,6 @@
         border-radius: 12px;
     }
     #ppt-output-actions #back-to-top::after { content: "↑"; font-size: 22px; }
-    body.jx-photo-open #layout-result,
-    body.jx-photo-open #ppt-output-actions { position: static; }
     #issues-container:has(input:focus,textarea:focus) ~ .sticky #ppt-output-actions { position: static; }
 }
 @media (max-width: 767px) and (max-height: 750px) {

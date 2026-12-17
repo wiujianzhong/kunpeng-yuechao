@@ -38,7 +38,7 @@
             renderEndingSlide(deck, slide);
             label = '结束语';
         } else {
-            const data = await prepareIssueSlide(item.issue, scale, { imageFitMode: 'contain' }, new Map(), true);
+            const data = await prepareIssueSlide(item.issue, scale, DEFAULT_PPT_IMAGE_FIT, new Map(), true);
             await renderCompanySlide(deck, slide, data);
             label = '正文第 ' + item.number + ' 页 · ' + (data.paired ? '整改前后对照' : data.count + ' 个问题');
             if (matchMedia('(max-width: 767px)').matches) {

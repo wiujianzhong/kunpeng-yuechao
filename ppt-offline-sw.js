@@ -8,12 +8,12 @@ const brandFiles = isJiaxin
 const brandDir = isJiaxin ? 'jiaxin-ppt-web' : 'texhong-ppt-web';
 const rootEntry = entry.pathname.endsWith('/');
 const cachePrefix = 'xiaowu-ppt:' + app + ':' + entry.pathname + ':';
-const build = isJiaxin ? '2026.12.17 R13.2' : '2026.12.05 R12.1';
+const build = isJiaxin ? '2026.12.18 R13.3' : '2026.12.05 R12.1';
 const cacheName = cachePrefix + build.replace(' ', '-');
 
 if (isJiaxin) {
     for (const resource of ['layout.js','layout.css','mobile-view.js','mobile-view.css','preview.js']) {
-        brandFiles.push(brandDir + '/' + resource + '?v=13.1');
+        brandFiles.push(brandDir + '/' + resource + '?v=13.3');
     }
 }
 const files = [
@@ -22,21 +22,31 @@ const files = [
     'vendor/ppt-slide-preview.js?v=12',
     'vendor/pptxgen.bundle.js?v=3.12.0-r9.1', 'vendor/jszip.min.js', 'vendor/pinyin-pro.js?v=3.18.6',
     'vendor/ppt-welcome.js?v=11.1.1', 'vendor/ppt-video-poster.js', 'vendor/ppt-import-workspace.js?v=11',
-    isJiaxin ? 'vendor/ppt-offline.js?v=13.2' : 'vendor/ppt-offline.js?v=10.3', 'vendor/ppt-artwork-signatures.png', 'vendor/ppt-studio-ad.js?v=10.2',
+    isJiaxin ? 'vendor/ppt-offline.js?v=13.3' : 'vendor/ppt-offline.js?v=10.3', 'vendor/ppt-artwork-signatures.png', 'vendor/ppt-studio-ad.js?v=10.2',
     brandDir + (rootEntry ? '/site.webmanifest' : '/pages.webmanifest'),
     brandDir + '/icon-192.png', brandDir + '/icon-512.png', ...brandFiles
 ].map(path => isJiaxin && /^vendor\/ppt-(components|process-meta|process-codec|process-ui|import-workspace)\.js/.test(path)
-    ? path.split('?')[0] + '?v=13.1' : path);
+    ? path.split('?')[0] + '?v=13.3' : path);
 const ads = ['01-shift-reports.webp', '02-spare-part.webp', '03-team-training.webp']
     .map(name => 'vendor/studio-ads/' + name);
 const fileUrl = path => new URL(path, directory).href;
 const resources = new Set([...files, ...ads].map(fileUrl));
 // 图解只缓存用户实际打开的页面和配图，不占用首页或离线安装的网络。
 const guideFiles = new Set([
-    isJiaxin ? 'vendor/ppt-guide.js?v=13.1' : 'vendor/ppt-guide.js?v=12', 'vendor/ppt-guide/05-tools.webp?v=12',
+    isJiaxin ? 'vendor/ppt-guide.js?v=13.3' : 'vendor/ppt-guide.js?v=12', 'vendor/ppt-guide/05-tools.webp?v=12',
     ...['01-add','02-edit','03-import','04-save','06-offline'].map(name => 'vendor/ppt-guide/' + name + '.webp')
 ].map(fileUrl));
 const preload = url => new Request(url, { cache: 'no-cache', priority: 'low' });
+
+async function cacheJiaxinFiles(cache) {
+    // 同步期间若首页与脚本不是同一版，继续使用上次完整的离线包。
+    const response = await fetch(preload(entry.href));
+    if (!response.ok || !(await response.clone().text()).includes('id="app-build">' + build + '<')) {
+        throw new Error('首页与离线包版本不一致');
+    }
+    await cache.addAll(files.map(fileUrl).map(preload));
+    await cache.put(entry.href, response);
+}
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -46,13 +56,7 @@ self.addEventListener('install', event => {
             await cache.addAll([entry.href, ...files.map(fileUrl)].map(preload));
             return;
         }
-        // 同步期间若首页与脚本不是同一版，继续使用上次完整的离线包。
-        const response = await fetch(preload(entry.href));
-        if (!response.ok || !(await response.clone().text()).includes('id="app-build">' + build + '<')) {
-            throw new Error('首页与离线包版本不一致');
-        }
-        await cache.addAll(files.map(fileUrl).map(preload));
-        await cache.put(entry.href, response);
+        await cacheJiaxinFiles(cache);
         // 桌面图标和浏览器可能长期共存，不要求先关掉全部旧页面。
         await self.skipWaiting();
     })());
@@ -69,6 +73,12 @@ self.addEventListener('activate', event => {
 
 // 轮播支持本地文字；后台补齐图片，不让广告服务器拖慢离线就绪。
 self.addEventListener('message', event => {
+    if (isJiaxin && event.data === 'refresh-ppt-files' && event.ports[0]) {
+        const port = event.ports[0];
+        event.waitUntil(caches.open(cacheName).then(cacheJiaxinFiles)
+            .then(() => port.postMessage(true), () => port.postMessage(false)));
+        return;
+    }
     if (event.data !== 'prepare-ppt-ad-images') return;
     event.waitUntil((async () => {
         const cache = await caches.open(cacheName);

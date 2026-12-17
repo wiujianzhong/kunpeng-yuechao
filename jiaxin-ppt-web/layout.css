@@ -10,12 +10,9 @@ form:has(#add-pages-count)[hidden] { display:none!important }
 #layout-bar>div { flex:1; max-width:280px; background:#f1f5f9; padding:3px; border-radius:11px; gap:3px }
 #layout-bar button { flex:1; border-radius:8px; min-height:44px; min-width:44px; color:#475569 }
 #layout-bar button[aria-pressed=true], #layout-options .layout-primary { background:#2165d8; color:white }
-.page-layout-trigger, .add-to-page { min-height:44px; font-size:14px; font-weight:600; color:#1555b5; background:#eff6ff; border-radius:9px }
-.page-layout-trigger { display:inline-flex; align-items:center; gap:8px; padding:0 12px; white-space:nowrap }
+.page-layout-trigger { min-height:44px; font-size:14px; font-weight:600; color:#1555b5; background:#eff6ff; border-radius:9px; display:inline-flex; align-items:center; gap:8px; padding:0 12px; white-space:nowrap }
 .page-layout-trigger::after { content:""; display:block; height:7px; width:7px; border-right:2px solid; border-bottom:2px solid; transform:translateY(-2px) rotate(45deg) }
 .layout-custom-tag { color:#207144; font-size:13px; font-weight:550 }
-.add-to-page { display:block; width:100%; margin-top:12px; border:1px dashed #88afe3 }
-.jx-enlarged .add-to-page { display:none }
 #layout-result { position:sticky; top:8px; margin-bottom:10px; z-index:15; font-size:14px; color:#234764; background:white; border:1px solid #c4dbf4; border-radius:10px; padding:3px 12px; box-shadow:0 4px 18px #17385017 }
 #layout-result button { color:#175acc; font-weight:600; min-height:44px; white-space:nowrap }
 #layout-dialog { padding:0; width:min(400px,calc(100% - 20px)); max-width:none; max-height:92vh; max-height:92dvh; overflow:auto; margin:auto; border:0; background:white; color:#1d3047; border-radius:16px; box-shadow:0 12px 48px #22365530 }
@@ -45,5 +42,7 @@ form:has(#add-pages-count)[hidden] { display:none!important }
     #layout-bar { gap:4px }
     #layout-bar>div { gap:0 }
     #layout-preview { padding:0 12px }
-    .page-layout-trigger { font-size:13px; padding:0 7px }
+    #issues-container .issue-heading { gap:4px }
+    .issue-page-label { font-size:14px }
+    .page-layout-trigger { font-size:13px; padding:0 6px; gap:5px }
 }
