@@ -479,7 +479,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <a href="./jiaxin-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="check-ppt-update" hidden>强制刷新</button>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.18 R13.3</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.18 R13.3.1</span></footer>
                     </div>
                 </details>
             </nav>
@@ -614,7 +614,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 <div class="mt-4">
                     <label for="ppt-image-fit-mode" class="block text-sm font-medium text-gray-600 mb-2">照片呈现（仅影响这次导出）</label>
                     <select id="ppt-image-fit-mode" aria-describedby="ppt-image-fit-tip" class="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white text-gray-700 outline-none focus:ring-2 focus:ring-green-500" onchange="syncPPTImageFitControls()">
-                        <option value="balanced" selected>始终调整</option>
+                        <option value="balanced" selected>适中调整</option>
                         <option value="contain">完整不变形</option>
                     </select>
                     <p id="ppt-image-fit-tip" class="mt-2" role="status"></p>
@@ -704,7 +704,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'jx_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.18 R13.3';
+        const RUNTIME_BUILD = '2026.12.18 R13.3.1';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -5157,7 +5157,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             '默认文件名含生成日期，可自行修改。封面日期单独显示。': 'سۈكۈتتىكى ھۆججەت نامىدا بۈگۈنكى چېسلا بار. نامنى ئۆزگەرتەلەيسىز. چېسلا مۇقاۋىدا ئايرىم كۆرسىتىلىدۇ.',
             '照片呈现（仅影响这次导出）': 'رەسىم كۆرسىتىش (پەقەت بۇ قېتىمقى چىقىرىشقا تەسىر قىلىدۇ)',
             '完整不变形': 'تولۇق، شەكلى ئۆزگەرمەيدۇ',
-            '始终调整': 'ھەمىشە تەڭشەش',
+            '适中调整': 'ئوتتۇراھال تەڭشەش',
             '变形量上限': 'شەكىل ئۆزگىرىشنىڭ يۇقىرى چېكى',
             '保存到桌面': 'ئۈستەل يۈزىگە ساقلاش',
             '查看完整照片': 'تولۇق رەسىمنى كۆرۈش',

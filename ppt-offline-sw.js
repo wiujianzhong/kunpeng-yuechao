@@ -8,7 +8,7 @@ const brandFiles = isJiaxin
 const brandDir = isJiaxin ? 'jiaxin-ppt-web' : 'texhong-ppt-web';
 const rootEntry = entry.pathname.endsWith('/');
 const cachePrefix = 'xiaowu-ppt:' + app + ':' + entry.pathname + ':';
-const build = isJiaxin ? '2026.12.18 R13.3' : '2026.12.05 R12.1';
+const build = isJiaxin ? '2026.12.18 R13.3.1' : '2026.12.05 R12.1';
 const cacheName = cachePrefix + build.replace(' ', '-');
 
 if (isJiaxin) {
