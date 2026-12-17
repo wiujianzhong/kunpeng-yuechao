@@ -27,10 +27,15 @@
             }
         })();
     </script>
-    <script src="./vendor/ppt-components.js?v=12.1" defer></script>
+    <script src="./vendor/ppt-components.js?v=13" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
-    <script src="./vendor/ppt-import-workspace.js?v=11" defer></script>
+    <script src="./vendor/ppt-import-workspace.js?v=13" defer></script>
+    <link rel="stylesheet" href="./jiaxin-ppt-web/layout.css?v=13">
+    <link rel="stylesheet" href="./jiaxin-ppt-web/mobile-view.css?v=13">
+    <script src="./jiaxin-ppt-web/layout.js?v=13" defer></script>
+    <script src="./jiaxin-ppt-web/mobile-view.js?v=13" defer></script>
+    <script src="./jiaxin-ppt-web/preview.js?v=13" defer></script>
     <script src="./vendor/ppt-studio-ad.js?v=10.2" defer></script>
     <style>
         body {
@@ -467,7 +472,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <a href="./jiaxin-ppt-web/terms.html">源码与支持</a>
                         <a href="./jiaxin-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.05 R12.1</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.17 R13.0</span></footer>
                     </div>
                 </details>
             </nav>
@@ -477,7 +482,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         <div class="bg-white rounded-lg shadow p-4 md:p-6 mb-6">
             <h2 class="text-lg font-semibold text-gray-700 mb-3">资料导入</h2>
             <div class="grid grid-cols-2 gap-3">
-                <div id="batch-dropzone" data-paste-batch="true" tabindex="0" class="drop-zone rounded-lg px-3 py-4 md:p-5 text-center cursor-pointer outline-none flex items-center justify-center min-h-[82px] md:min-h-[120px]">
+                <div id="batch-dropzone" role="button" aria-label="添加照片" data-paste-batch="true" tabindex="0" class="drop-zone rounded-lg px-3 py-4 md:p-5 text-center cursor-pointer outline-none flex items-center justify-center min-h-[82px] md:min-h-[120px]">
                     <input type="file" id="batch-image" accept="image/*,video/*" multiple class="mobile-file-input" aria-hidden="true">
                     <div id="batch-prompt">
                         <svg class="w-7 h-7 md:w-9 md:h-9 mx-auto text-blue-400 mb-1 md:mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -499,6 +504,14 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     <span class="hidden md:block text-xs font-normal text-blue-500 mt-1">整改或继续编辑</span>
                 </button>
                 <input type="file" id="pptx-text-extract" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden">
+            </div>
+            <div id="layout-bar">
+                <span>每页问题数</span>
+                <div role="group" aria-label="整份报告每页问题数">
+                    <button type="button" data-per-page="1" aria-pressed="false">1 个</button>
+                    <button type="button" data-per-page="2" aria-pressed="true">2 个</button>
+                    <button type="button" data-per-page="3" aria-pressed="false">3 个</button>
+                </div>
             </div>
             <div id="pptx-text-result" class="hidden mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3">
                 <div class="mb-2 flex items-center justify-between gap-2">
@@ -527,6 +540,14 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             </div>
         </div>
 
+        <dialog id="layout-dialog" aria-labelledby="layout-title">
+            <div class="layout-content">
+                <div class="layout-top"><h2 id="layout-title"></h2><button type="button" id="layout-close" data-initial-focus aria-label="关闭">×</button></div>
+                <p id="layout-note"></p>
+                <div id="layout-options"></div>
+            </div>
+        </dialog>
+        <div id="layout-result" role="status" hidden><span></span><button type="button">撤销排版</button></div>
         <div id="photo-pager-top" hidden class="mb-4"></div>
         <!-- 问题项列表 -->
         <div id="issues-container" class="space-y-4 mb-6">
@@ -552,7 +573,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     <input id="add-pages-count" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" required value="1" title="每次可添加 1 至 100 页，可重复添加" class="w-16 rounded border border-blue-300 bg-white px-1 py-1 text-center text-base" onfocus="this.select()" oninput="updateAddPagesLabel()">
                 </label>
             </form>
-            <div class="mx-auto w-full max-w-lg">
+            <div class="mx-auto w-full max-w-lg" id="ppt-output-actions">
+                <button type="button" id="layout-preview">预览</button>
                 <button onclick="generatePPT()" id="generate-btn" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 text-lg">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
@@ -602,8 +624,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     <div class="mt-5 border-t border-gray-100 pt-4">
                         <label for="ppt-image-fit-mode" class="block text-sm font-medium text-gray-600 mb-2">照片呈现（仅影响这次导出）</label>
                         <select id="ppt-image-fit-mode" class="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white text-sm text-gray-700 outline-none focus:ring-2 focus:ring-green-500" onchange="syncPPTImageFitControls()">
-                            <option value="contain">完整不变形</option>
-                            <option value="balanced" selected>适中调整</option>
+                            <option value="contain" selected>完整不变形</option>
+                            <option value="balanced">适中调整</option>
                         </select>
                         <div id="ppt-image-distortion-row" class="mt-3">
                             <div class="flex items-center justify-between text-sm text-gray-600">
@@ -673,7 +695,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'jx_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.05 R12.1';
+        const RUNTIME_BUILD = '2026.12.17 R13.0';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -743,9 +765,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     handleBatchUpload(mediaFiles);
                 }
             });
+            batchZone.addEventListener('keydown', event => {
+                if (event.target === batchZone && ['Enter',' '].includes(event.key)) {
+                    event.preventDefault();
+                    batchInput.click();
+                }
+            });
             batchZone.addEventListener('mouseenter', () => setPasteTarget('batch', null));
             batchZone.addEventListener('focus', () => setPasteTarget('batch', null));
-            batchZone.addEventListener('click', () => {
+            batchZone.addEventListener('click', event => {
+                if (event.target === batchInput) return;
                 setPasteTarget('batch', null);
                 batchZone.focus();
                 openMobileFilePicker('batch', null);
@@ -834,7 +863,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function getDraftMediaKey(issueId, type) {
-            return `${issueId}:${type}`;
+            // 重新分页时保留原记录键，照片原件、标注和视频无需复制。
+            return document.getElementById(`${type}-zone-${issueId}`)?.dataset.draftKey || `${issueId}:${type}`;
         }
 
         function updateDraftStatus(message) {
@@ -875,27 +905,27 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const issues = Array.from(document.querySelectorAll('[id^="issue-"]'))
                 .map(issue => {
                     const id = issue.id.replace('issue-', '');
-                    const leftKey = getDraftMediaKey(id, 'left');
-                    const rightKey = getDraftMediaKey(id, 'right');
-                    const leftKind = window[`leftVideo-${id}`] ? 'video' : window[`leftImage-${id}`] ? 'image' : draftPendingMedia.get(leftKey)?.kind;
-                    const rightKind = window[`rightVideo-${id}`] ? 'video' : window[`rightImage-${id}`] ? 'image' : draftPendingMedia.get(rightKey)?.kind;
-                    return {
-                        id,
-                        keepBlank: issue.dataset.keepBlank === 'true',
+                    const entry = {
+                        id, layout: Number(issue.dataset.layout), layoutCustom: issue.dataset.layoutCustom === 'true',
+                        paired: issue.dataset.paired === 'true', keepBlank: issue.dataset.keepBlank === 'true',
                         ...(issue.processSlide ? { processSlide: issue.processSlide } : {}),
                         importSourceName: issue.dataset.importSourceName || '',
                         editSourceName: issue.dataset.editSourceName || '',
                         processName: document.getElementById(`process-${id}`)?.value || '',
-                        leftDesc: document.getElementById(`leftDesc-${id}`)?.value || '',
-                        rightDesc: document.getElementById(`rightDesc-${id}`)?.value || '',
-                        descMerged: mergedDescriptionStates.get(id) === true,
-                        leftKind: leftKind || '',
-                        rightKind: rightKind || ''
+                        descMerged: isIssueDescriptionMerged(id)
                     };
+                    for (const type of getIssueTypes(id)) {
+                        const key = getDraftMediaKey(id, type);
+                        entry[type + 'Key'] = key;
+                        entry[type + 'Desc'] = document.getElementById(`${type}Desc-${id}`).value;
+                        entry[type + 'Kind'] = window[`${type}Video-${id}`] ? 'video' : window[`${type}Image-${id}`] ? 'image' : draftPendingMedia.get(key)?.kind || '';
+                    }
+                    return entry;
                 })
-                .filter(item => item.processSlide || item.keepBlank || item.processName || item.leftDesc || item.rightDesc || item.leftKind || item.rightKind);
+                .filter(item => item.processSlide || item.keepBlank || item.layoutCustom || item.processName ||
+                    PPT_SLOTS.some(type => item[type+'Desc'] || item[type+'Kind']));
             const source = importedPPTX ? { name: importedPPTX.file.name, mode: importedPPTX.mode, preservedSlides: importedPPTX.preservedSlides, slideSize: importedPPTX.slideSize } : null;
-            return { id: DRAFT_ID, savedAt: Date.now(), issues, source,
+            return { id: DRAFT_ID, savedAt: Date.now(), issues, source, issueCount, defaultLayout: getDefaultLayout(),
                 ...(window.pptProcessReport ? { processReport: window.pptProcessReport } : {}) };
         }
 
@@ -1030,6 +1060,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             let failedPhotos = 0;
             try {
                 window.pptProcessReport = draft.processReport || null;
+                setDefaultLayout(draft.defaultLayout);
+                issueCount = Math.max(issueCount, Number(draft.issueCount) || 0);
                 if (draft.source) {
                     const record = await runDraftRequest(DRAFT_MEDIA_STORE, 'readonly', store => store.get(IMPORTED_SOURCE_KEY));
                     const file = unpackDraftBlob(record?.blob);
@@ -1039,11 +1071,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 for (const [index, item] of draft.issues.entries()) {
                     setMediaProgress(`正在恢复草稿 ${index + 1}/${draft.issues.length} 页…`);
                     const issueId = addEmptyIssue(item.id, item.importSourceName, item.editSourceName);
-                    if (item.processSlide) document.getElementById('issue-' + issueId).processSlide = item.processSlide;
-                    if (item.keepBlank) document.getElementById('issue-' + issueId).dataset.keepBlank = 'true';
+                    const page = document.getElementById('issue-' + issueId);
+                    if (item.processSlide) page.processSlide = item.processSlide;
+                    if (item.paired) page.dataset.paired = 'true';
+                    if (item.keepBlank) page.dataset.keepBlank = 'true';
+                    applyIssueLayout(issueId, item.layout || 2, item.layoutCustom);
                     document.getElementById(`process-${issueId}`).value = item.processName || '';
-                    document.getElementById(`leftDesc-${issueId}`).value = item.leftDesc || '';
-                    document.getElementById(`rightDesc-${issueId}`).value = item.rightDesc || '';
+                    for (const type of getIssueTypes(issueId)) {
+                        document.getElementById(`${type}Desc-${issueId}`).value = item[type+'Desc'] || '';
+                        if (item[type+'Key']) document.getElementById(`${type}-zone-${issueId}`).dataset.draftKey = item[type+'Key'];
+                    }
                     const shouldMerge = typeof item.descMerged === 'boolean'
                         ? item.descMerged
                         : Boolean((item.leftDesc || '').trim() && (item.leftDesc || '') === (item.rightDesc || ''));
@@ -1051,7 +1088,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         ? 'left'
                         : ((item.rightDesc || '').trim() ? 'right' : 'left');
                     setIssueDescriptionMerged(issueId, shouldMerge, mergeSourcePrefix);
-                    for (const type of ['left', 'right']) {
+                    for (const type of getIssueTypes(issueId)) {
                         const key = getDraftMediaKey(item.id, type);
                         const record = await runDraftRequest(DRAFT_MEDIA_STORE, 'readonly', store => store.get(key));
                         if (!record?.blob) {
@@ -1136,13 +1173,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             if (isRestoringDraft) return;
             if (!confirm('确定清空本次所有照片、描述和本机草稿吗？此操作不能恢复。')) return;
             traceRuntime('清空内容');
+            resetLayoutHistory();
+            setDefaultLayout(2);
+            mergedDescriptionStates.clear();
             clearTimeout(draftSaveTimer);
             closePhotoViewer();
             closePhotoMarkup();
             for (const key of photoPreviews.keys()) clearPhotoPreview(key);
             document.querySelectorAll('[id^="issue-"]').forEach(issue => {
                 const issueId = issue.id.replace('issue-', '');
-                ['left', 'right'].forEach(type => {
+                PPT_SLOTS.forEach(type => {
                     delete window[`${type}Image-${issueId}`];
                     delete window[`${type}Video-${issueId}`];
                     delete window[`${type}VideoName-${issueId}`];
@@ -1177,12 +1217,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         async function processBatchUpload(mediaFiles) {
+            if (window.pptProcessReport) return alert('工序回报请在原问题旁添加整改照片。');
+            resetLayoutHistory();
             const emptySlots = prepareBatchUploadSlots();
-            let issueId;
             const failed = [];
             for (let i = 0; i < mediaFiles.length; i++) {
-                if (i % 2 === 0) issueId = emptySlots[i / 2] ?? addEmptyIssue();
-                const type = i % 2 === 0 ? 'left' : 'right';
+                if (!emptySlots.length) {
+                    const id = addEmptyIssue(null, '', '', false);
+                    for (const type of getIssueTypes(id)) emptySlots.push({ issueId: id, type });
+                }
+                const { issueId, type } = emptySlots.shift();
                 setMediaProgress(`正在处理照片 ${i + 1}/${mediaFiles.length}…`);
                 try {
                     await loadIssueFile(issueId, type, mediaFiles[i]);
@@ -1517,6 +1561,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const rels = relsFile ? parsePPTXRels(await relsFile.async('text'), slideDir) : {};
             const texts = collectPPTXTextBoxes(slideDoc, toolReport && !Object.values(rels).some(path => path.startsWith('ppt/imported/')));
             const { pictures } = await collectPPTXIssuePictures(zip, slideDoc, rels, slideSize, false);
+            const layout = readPPTXLayout(slideDoc);
+            if (layout) {
+                const row = getPPTXEditRow(pictures, texts, slideSize, toolReport, layout);
+                if (row) {
+                    if (row.descMerged && row.left?.title) return [{ page, position: '中间共用', text: row.left.title }];
+                    return ['left', 'right', 'third'].flatMap((side, index) => row[side]?.title
+                        ? [{ page, position: getPPTXPicturePosition(index, layout.count), text: row[side].title }]
+                        : []);
+                }
+            }
 
             const orderedPictures = pictures.sort((a, b) => a.x - b.x);
             const directTexts = orderedPictures.map(pic => findPPTXDescriptionText(pic, texts));
@@ -1717,6 +1771,18 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const { pictures, removedArtwork, hasCoverArtwork, hasOriginalMedia, hasFullPageImage } =
                 await collectPPTXIssuePictures(zip, slideDoc, rels, slideSize, true, editing);
 
+            // 新版页眉中的版式标记只保存排版参数。按实际图片和文本框读取内容，允许在 PPT 里改字。
+            const layout = readPPTXLayout(slideDoc);
+            if (layout && !hasNativeObject && !hasOriginalMedia && !hasFullPageImage) {
+                const row = getPPTXEditRow(pictures, texts, slideSize, toolPage, layout);
+                const complex = getPPTXNodes(slideDoc, 'cxnSp').length || getPPTXNodes(slideDoc, 'sp').some(shape =>
+                    !isPPTXTemplateOrTextShape(shape, slideSize) && !getPPTXFirstNode(shape, 'txBody'));
+                if (!row || complex) return { items: [], shouldPreserve: true };
+                const items = [row.left, row.right, row.third].flatMap(side => side?.image
+                    ? [{ image: side.image, title: side.title, processName: row.processName }] : []);
+                return { items, rows: [row], shouldPreserve: !editing && !items.length };
+            }
+
             // 提取顶部工序文字（位于所有图片上方的文本）
             const minImageY = pictures.length > 0 ? Math.min(...pictures.map(p => p.y)) : Infinity;
             const topTexts = texts.filter(t => t.cy < minImageY);
@@ -1778,8 +1844,54 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             }) || getPPTXNodes(notes, 'pic').length > 0;
         }
 
-        // 单页最多承载左右两个独立位置。不能对应的叠图、组图按完整原页保留。
-        function getPPTXEditRow(pictures, texts, slideSize, toolPage) {
+        // 使用页眉原有装饰的对象名保存参数，不添加可见文字。旧版及外部报告仍按原规则解析。
+        function readPPTXLayout(slideDoc) {
+            for (const node of getPPTXNodes(slideDoc, 'cNvPr')) {
+                const mark = /^嘉新排版:([123]):([123]):([123]):([01]):([01]):([01])$/.exec(node.getAttribute('name'));
+                if (!mark) continue;
+                const [, count, layout, defaultLayout, custom, paired, merged] = mark;
+                if (+count > +layout || ((+paired || +merged) && +count !== 2)) return null;
+                return { count: +count, layout: +layout, defaultLayout: +defaultLayout, layoutCustom: custom === '1',
+                    paired: paired === '1', descMerged: merged === '1' };
+            }
+            return null;
+        }
+
+        function getPPTXMarkedRow(pictures, texts, slideSize, layout) {
+            const width = slideSize?.width || SLIDE_W, height = slideSize?.height || SLIDE_H;
+            const row = { ...layout, processName: '', left: null, right: null, third: null };
+            const panels = getPPTXPanelLayout(layout.count);
+            const sides = ['left', 'right', 'third'];
+            const sideFor = box => {
+                if (layout.count === 1) return 'left';
+                const center = (box.x + box.w / 2) * SLIDE_W / width;
+                const index = panels.findIndex(p => center >= p.x - 0.08 && center <= p.x + p.w + 0.08);
+                return sides[index];
+            };
+            for (const pic of pictures) {
+                const side = sideFor(pic);
+                if (!side || row[side]) return null;
+                row[side] = pic.video ? { video: pic.video, name: pic.name, title: '' } : { image: pic.image, title: '' };
+            }
+            for (const box of texts) {
+                if (box.cy < height * 0.175) {
+                    if (row.processName) return null;
+                    row.processName = box.text;
+                    continue;
+                }
+                const side = sideFor(box);
+                if (!layout.descMerged && !side) return null;
+                for (const key of layout.descMerged ? ['left', 'right'] : [side]) {
+                    if (!row[key]) row[key] = { image: null, title: '' };
+                    row[key].title += (row[key].title ? '\n' : '') + box.text;
+                }
+            }
+            return row;
+        }
+
+        // 无法确认位置的外部叠图、组图按完整原页保留。
+        function getPPTXEditRow(pictures, texts, slideSize, toolPage, layout = null) {
+            if (layout) return getPPTXMarkedRow(pictures, texts, slideSize, layout);
             if (pictures.length > 2) return null;
             const width = slideSize?.width || SLIDE_W, height = slideSize?.height || SLIDE_H;
             const sideFor = box => box.x + box.w / 2 > width * 0.52 ? 'right' : 'left';
@@ -1822,6 +1934,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         // 只把模板的标题线、页脚、空照片框和空说明框作为装饰。其他形状保留原页。
         function isPPTXTemplateOrTextShape(shape, slideSize) {
             if (getPPTXNodes(shape, 't').some(node => node.textContent.trim())) return true;
+            if (getPPTXFirstNode(shape, 'cNvPr')?.getAttribute('name') === '嘉新照片框') return true;
             const geometry = getPPTXFirstNode(shape, 'prstGeom')?.getAttribute('prst');
             if (geometry !== 'line' && geometry !== 'rect') return false;
             const box = parsePPTXXfrm(shape);
@@ -2097,6 +2210,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     const txBody = getPPTXFirstNode(shape, 'txBody');
                     if (!txBody) return null;
                     const text = getPPTXEditableText(shape, txBody, toolReport);
+                    const role = getPPTXFirstNode(shape, 'cNvPr')?.getAttribute('name');
+                    if ((role === '嘉新说明标题' && text === '问题描述') || (role === '嘉新图片占位' && text === '图片')) return null;
                     if (!text || /^www\.texhong\.com$/i.test(text)) return null;
                     const box = parsePPTXXfrm(shape);
                     return {
@@ -2290,10 +2405,17 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         function addScaledPPTSlide(pptx, scale, bilingual) {
             // 极小正线宽在PPT中舍入为0，兼容组件把数值0当成未设置的行为。
             const slide = pptx.addSlide();
+            // 导入非宽屏的原报告时，图片等比放入变换后的实际画布。
+            slide.photoScale = scale.x / scale.y;
             const scaleOptions = options => {
                 const result = { ...options };
                 for (const name of ['x', 'w']) if (typeof result[name] === 'number') result[name] *= scale.x;
                 for (const name of ['y', 'h']) if (typeof result[name] === 'number') result[name] *= scale.y;
+                if (options.data === CARESUN_BADGE_DATA || options.data === COMPANY_WORDMARK_DATA) {
+                    // 封面字标和徽标共用左上角。两者按同一比例缩放，避免非宽屏画布压窄公司标志。
+                    result.w = options.w * Math.min(scale.x, scale.y);
+                    result.h = options.h * Math.min(scale.x, scale.y);
+                }
                 if (result.line) result.line = { ...result.line, width: (result.line.width ?? 1) * Math.min(scale.x, scale.y) };
                 if (result.sizing) result.sizing = scaleOptions(result.sizing);
                 return result;
@@ -2308,7 +2430,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     const scaled = scaleOptions(options);
                     if (method === 'addText') {
                         if (!options.line) scaled.line = { width: 0.000001 };
-                        if (bilingual !== undefined) {
+                        if (bilingual !== undefined && !options.objectName) {
                             scaled.objectName = bilingual && typeof content === 'string' && content.includes('\n')
                                 ? '整改工具中拼' : '整改工具原文';
                         }
@@ -2717,6 +2839,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         async function setIssueMedia(issueId, type, kind, source, name = '', shouldSaveDraft = true, markup = null) {
+            resetLayoutHistory();
             const blob = await readMediaBlob(source);
             const record = { key: getDraftMediaKey(issueId, type), kind, name, blob };
             if (kind === 'image') record.thumbnail = await resizeImageBlob(blob, 320, 0.8);
@@ -2735,6 +2858,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function clearIssueMedia(issueId, type) {
+            resetLayoutHistory();
             clearPhotoPreview(getDraftMediaKey(issueId, type));
             delete window[`${type}Image-${issueId}`];
             delete window[`${type}Video-${issueId}`];
@@ -2792,7 +2916,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const refs = [];
             document.querySelectorAll('[id^="issue-"]').forEach(issue => {
                 const issueId = issue.id.replace('issue-', '');
-                ['left', 'right'].forEach(type => {
+                PPT_SLOTS.forEach(type => {
                     const key = `${type}Image-${issueId}`;
                     if (editableOnly && type === 'left' && issue.dataset.importSourceName) return;
                     if (window[key]) refs.push({ issueId, type, key });
@@ -2809,14 +2933,13 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             batchImages.length = 0;
             document.querySelectorAll('[id^="issue-"]').forEach(issue => {
                 const issueId = issue.id.replace('issue-', '');
-                const leftImg = window[`leftImage-${issueId}`];
-                const rightImg = window[`rightImage-${issueId}`];
-                const leftVideo = window[`leftVideo-${issueId}`];
-                const rightVideo = window[`rightVideo-${issueId}`];
-                if (leftImg) batchImages.push(document.getElementById(`left-img-${issueId}`)?.src || '');
-                if (leftVideo) batchImages.push(leftVideo);
-                if (rightImg) batchImages.push(document.getElementById(`right-img-${issueId}`)?.src || '');
-                if (rightVideo) batchImages.push(rightVideo);
+                for (const type of getIssueTypes(issueId)) {
+                    const video = window[`${type}Video-${issueId}`];
+                    if (window[`${type}Image-${issueId}`]) batchImages.push(document.getElementById(`${type}-img-${issueId}`)?.src || '');
+                    if (video) batchImages.push(video);
+                }
+                refreshLayoutAddButton(issueId);
+                window.pptMobileView?.refresh(issueId);
             });
             updateBatchPreview();
         }
@@ -2845,6 +2968,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function setIssueProcessValue(issueId, value, isFilled = false) {
+            resetLayoutHistory();
             if (isImportedIssue(issueId)) return;
             const input = document.getElementById(`process-${issueId}`);
             if (input) input.value = value || '';
@@ -2900,9 +3024,10 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     <div class="flex justify-between items-center gap-2 mb-3">
                         <div class="flex min-w-0 items-center gap-2">
                             <span class="issue-page-label shrink-0 font-semibold text-gray-700">第 ${issueId} 页PPT</span>
-                            <span class="truncate text-xs font-semibold text-red-500">点击图片可放大查看</span>
+                            <button type="button" class="page-layout-trigger" onclick="openIssueLayout(${issueId})" aria-haspopup="dialog"></button>
+                            <span class="layout-custom-tag" hidden>单独设置</span>
                         </div>
-                        <button onclick="removeIssue(${issueId})" class="original-edit text-red-500 hover:text-red-700 p-1">
+                        <button aria-label="删除本页" type="button" onclick="removeIssue(${issueId})" class="original-edit text-red-500 hover:text-red-700 p-1">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                             </svg>
@@ -2975,57 +3100,36 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         </div>
                     </div>
                     
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="issue-media-grid">
+                        ${PPT_SLOTS.map((type, index) => `
                         <div class="media-slot">
-                            <div id="left-zone-${issueId}" data-paste-image="true" data-issue-id="${issueId}" data-image-type="left" tabindex="0" class="drop-zone drop-zone-left media-drop-area rounded-lg p-4 text-center cursor-pointer flex items-center justify-center relative overflow-hidden outline-none">
-                                <input type="file" id="left-file-${issueId}" accept="image/*,video/*" class="mobile-file-input" aria-hidden="true">
-                                <div id="left-prompt-${issueId}">
+                            <div id="${type}-zone-${issueId}" data-paste-image="true" data-issue-id="${issueId}" data-image-type="${type}" tabindex="0" class="drop-zone drop-zone-${type} media-drop-area rounded-lg p-4 text-center cursor-pointer flex items-center justify-center relative overflow-hidden outline-none">
+                                <input type="file" id="${type}-file-${issueId}" accept="image/*,video/*" class="mobile-file-input" aria-hidden="true">
+                                <div id="${type}-prompt-${issueId}">
                                     <svg class="w-8 h-8 mx-auto text-slate-300 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
                                     </svg>
-                                    <p class="desktop-upload-note text-xs text-slate-400">拖拽或粘贴</p>
+                                    <p class="desktop-upload-note text-xs text-slate-400">点击、拖拽或粘贴</p>
                                     <p class="mobile-upload-note text-xs text-slate-400">点此选择单张</p>
                                     <p class="mt-2 text-xs font-bold text-amber-600">建议使用横屏照片</p>
                                 </div>
-                                <div id="left-preview-${issueId}" class="hidden single-preview">
-                                    <img id="left-img-${issueId}" class="image-preview" onclick="openPhotoViewer(event, ${issueId}, 'left')" title="点击查看完整照片">
-                                    <video id="left-video-${issueId}" class="image-preview hidden" controls muted playsinline></video>
+                                <div id="${type}-preview-${issueId}" class="hidden single-preview">
+                                    <img id="${type}-img-${issueId}" class="image-preview" onclick="openPhotoViewer(event, ${issueId}, '${type}')" title="点击查看完整照片">
+                                    <video id="${type}-video-${issueId}" class="image-preview hidden" controls muted playsinline></video>
                                     <div class="preview-actions">
                                         <p class="preview-status text-xs text-slate-600 font-semibold">已上传</p>
-                                        <button type="button" id="left-markup-${issueId}" onclick="openPhotoMarkup(event, ${issueId}, 'left')" class="hidden px-2 py-1 text-xs rounded border border-blue-200 bg-white text-blue-600 hover:bg-blue-50">编辑</button>
-                                        <button type="button" onclick="clearSingleImage(event, ${issueId}, 'left')" class="px-2 py-1 text-xs rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">清除</button>
+                                        <button type="button" id="${type}-markup-${issueId}" onclick="openPhotoMarkup(event, ${issueId}, '${type}')" class="hidden px-2 py-1 text-xs rounded border border-blue-200 bg-white text-blue-600 hover:bg-blue-50">编辑</button>
+                                        <button type="button" onclick="clearSingleImage(event, ${issueId}, '${type}')" class="px-2 py-1 text-xs rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">清除</button>
                                     </div>
                                 </div>
                             </div>
                             <div class="issue-desc-row mt-2">
-                                <textarea id="leftDesc-${issueId}" placeholder="描述（可选）" class="issue-desc-input px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
-                                <button type="button" id="leftDesc-merge-${issueId}" class="desc-merge-button" aria-label="合并左右描述" aria-pressed="false" title="点击后左右描述同步" onclick="mergeIssueDescriptions(${issueId}, 'left')">合并</button>
+                                <textarea id="${type}Desc-${issueId}" placeholder="问题 ${index+1} 描述" aria-label="问题 ${index+1} 描述" class="issue-desc-input px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                                <button type="button" id="${type}Desc-merge-${issueId}" class="desc-merge-button" aria-label="合并左右描述" aria-pressed="false" title="点击后左右描述同步" onclick="mergeIssueDescriptions(${issueId}, '${type}')">合并</button>
                             </div>
-                        </div>
-                        
-                        <div class="media-slot">
-                            <div id="right-zone-${issueId}" data-paste-image="true" data-issue-id="${issueId}" data-image-type="right" tabindex="0" class="drop-zone drop-zone-right media-drop-area rounded-lg p-4 text-center cursor-pointer flex items-center justify-center relative overflow-hidden outline-none">
-                                <input type="file" id="right-file-${issueId}" accept="image/*,video/*" class="mobile-file-input" aria-hidden="true">
-                                <div id="right-prompt-${issueId}">
-                                    <p class="text-xs text-slate-300 mt-0.5">请添加照片</p>
-                                    <p class="mt-2 text-xs font-bold text-amber-600">建议使用横屏照片</p>
-                                </div>
-                                <div id="right-preview-${issueId}" class="hidden single-preview">
-                                    <img id="right-img-${issueId}" class="image-preview" onclick="openPhotoViewer(event, ${issueId}, 'right')" title="点击查看完整照片">
-                                    <video id="right-video-${issueId}" class="image-preview hidden" controls muted playsinline></video>
-                                    <div class="preview-actions">
-                                        <p class="preview-status text-xs text-slate-600 font-semibold">已上传</p>
-                                        <button type="button" id="right-markup-${issueId}" onclick="openPhotoMarkup(event, ${issueId}, 'right')" class="hidden px-2 py-1 text-xs rounded border border-blue-200 bg-white text-blue-600 hover:bg-blue-50">编辑</button>
-                                        <button type="button" onclick="clearSingleImage(event, ${issueId}, 'right')" class="px-2 py-1 text-xs rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">清除</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="issue-desc-row mt-2">
-                                <textarea id="rightDesc-${issueId}" placeholder="描述（可选）" class="issue-desc-input px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
-                                <button type="button" id="rightDesc-merge-${issueId}" class="desc-merge-button" aria-label="合并左右描述" aria-pressed="false" title="点击后左右描述同步" onclick="mergeIssueDescriptions(${issueId}, 'right')">合并</button>
-                            </div>
-                        </div>
+                        </div>`).join('')}
                     </div>
+                    <button type="button" class="add-to-page" hidden onclick="addProblemHere(${issueId})"></button>
                 </div>
             `;
             
@@ -3048,9 +3152,11 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 document.getElementById(`left-prompt-${issueId}`).textContent = '原问题照片';
                 issue.querySelector('.drop-zone-left .preview-status').textContent = '原问题照片（只读）';
                 document.getElementById(`rightDesc-${issueId}`).setAttribute('aria-label', '整改后说明');
+                document.getElementById(`rightDesc-${issueId}`).placeholder = '整改后说明';
                 const rightPrompt = document.getElementById(`right-prompt-${issueId}`);
                 rightPrompt.innerHTML = '<p class="text-xl font-bold text-green-600">整改后照片</p><p class="text-base font-medium text-slate-500 mt-2">点击这里拍照或选择照片</p><p class="mt-2 text-sm font-bold text-amber-600">💡 建议使用横屏照片</p>';
             }
+            applyIssueLayout(issueId, importSourceName ? 2 : getDefaultLayout(), false);
             setupSingleDragDrop(issueId);
             if (restoredId === null && defaultProcessTitle) {
                 setIssueProcessValue(issueId, defaultProcessTitle, true);
@@ -3060,7 +3166,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 setIssueProcessFillState(issueId, false);
                 scheduleDraftSave();
             });
-            ['leftDesc', 'rightDesc'].forEach(prefix => {
+            PPT_SLOTS.map(type => type + 'Desc').forEach(prefix => {
                 document.getElementById(`${prefix}-${issueId}`)?.addEventListener('input', () => handleIssueDescriptionInput(issueId, prefix));
             });
             updateIssueDescriptionMergeButtons(issueId);
@@ -3079,8 +3185,9 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 if (!button) return;
                 button.classList.toggle('is-merged', merged);
                 button.setAttribute('aria-pressed', merged ? 'true' : 'false');
-                button.textContent = '合并';
-                button.title = merged ? '左右描述已同步，继续输入会自动同步' : '点击后左右描述同步';
+                button.textContent = merged ? '取消合并' : '合并';
+                button.title = merged ? '取消同步，分别填写两张图的说明' : '点击后左右描述同步';
+                button.setAttribute('aria-label', merged ? '取消合并左右描述' : '合并左右描述');
             });
         }
 
@@ -3105,7 +3212,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         function setIssueDescriptionMerged(issueId, merged, sourcePrefix = 'left') {
             const key = String(issueId);
-            if (merged && !isImportedIssue(issueId)) {
+            if (merged && !isImportedIssue(issueId) && getIssueTypes(issueId).length === 2) {
                 mergedDescriptionStates.set(key, true);
                 syncIssueDescriptions(issueId, sourcePrefix);
             } else {
@@ -3115,11 +3222,19 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function mergeIssueDescriptions(issueId, sourcePrefix) {
-            if (isImportedIssue(issueId)) return;
+            if (isImportedIssue(issueId) || getIssueTypes(issueId).length !== 2) return;
+            resetLayoutHistory();
+            if (isIssueDescriptionMerged(issueId)) {
+                setIssueDescriptionMerged(issueId, false);
+                scheduleDraftSave();
+                return;
+            }
             const source = document.getElementById(`${sourcePrefix}Desc-${issueId}`);
             const targetPrefix = sourcePrefix === 'left' ? 'right' : 'left';
             const target = document.getElementById(`${targetPrefix}Desc-${issueId}`);
             if (!source || !target) return;
+            if (source.value && target.value && source.value !== target.value &&
+                !confirm('两边描述不同，合并后两边都会使用你点击的这一侧的文字。确定继续吗？')) return;
             const mergedText = source.value || target.value || '';
             mergedDescriptionStates.set(String(issueId), true);
             if (source.value !== mergedText) source.value = mergedText;
@@ -3130,9 +3245,15 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 设置单个拖拽
         function setupSingleDragDrop(issueId) {
-            ['left', 'right'].forEach(type => {
+            PPT_SLOTS.forEach(type => {
                 const zone = document.getElementById(`${type}-zone-${issueId}`);
                 const input = document.getElementById(`${type}-file-${issueId}`);
+                if (!input.disabled) zone.addEventListener('keydown', event => {
+                    if (event.target !== zone || !['Enter', ' '].includes(event.key)) return;
+                    event.preventDefault();
+                    if (window[`${type}Image-${issueId}`]) openPhotoViewer(event, issueId, type);
+                    else input.click();
+                });
                 zone.addEventListener('mouseenter', () => setPasteTarget(issueId, type));
                 zone.addEventListener('focus', () => setPasteTarget(issueId, type));
                 if (input.disabled) {
@@ -3170,8 +3291,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function openMobileFilePicker(issueId, type) {
-            if (!isMobileUploadEnabled() && !(type === 'right' && isImportedIssue(issueId))) return;
-
             const inputId = issueId === 'batch' || type === 'batch' ? 'batch-image' : `${type}-file-${issueId}`;
             const input = document.getElementById(inputId);
             if (input) input.click();
@@ -3266,7 +3385,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         function handleSingleUpload(issueId, type, file) {
             if (type === 'left' && isImportedIssue(issueId)) return Promise.resolve();
-            if (!file || !isImageOrVideoFile(file)) return Promise.resolve();
+            if (!file || !isImageOrVideoFile(file) || !getIssueTypes(issueId).includes(type)) return Promise.resolve();
             return enqueueMediaTask(async () => {
                 if (!document.getElementById(`issue-${issueId}`)) return;
                 setMediaProgress('正在处理并保存照片…');
@@ -3347,13 +3466,15 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 }
             }
             document.getElementById(`${type}-zone-${issueId}`).classList.add('uploaded');
+            window.pptMobileView?.refresh(issueId);
         }
 
-        function openPhotoViewer(event, issueId, type) {
+        function openPhotoViewer(event, issueId, type, original = false) {
             event.preventDefault();
             event.stopPropagation();
             const source = window[`${type}Image-${issueId}`];
             if (!source) return;
+            if (!original && window.pptMobileView?.open(event, issueId, type)) return;
             return enqueueMediaTask(async () => {
                 setMediaProgress('正在打开照片…');
                 const blob = await readMediaBlob(source);
@@ -3875,40 +3996,25 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         // 删除问题项
         function removeIssue(issueId) {
             if (isImportedIssue(issueId)) return;
+            if (window.pptProcessReport) return;
             traceRuntime('删除整改页');
+            for (const type of getIssueTypes(issueId)) clearIssueMedia(issueId, type);
             document.getElementById(`issue-${issueId}`)?.remove();
             mergedDescriptionStates.delete(String(issueId));
-            clearIssueMedia(issueId, 'left');
-            clearIssueMedia(issueId, 'right');
             refreshBatchImagesFromIssues();
             renumberIssues();
             scheduleDraftSave();
         }
 
         function prepareBatchUploadSlots() {
-            const emptySlots = [];
-            document.querySelectorAll('[id^="issue-"]').forEach(issue => {
-                if (issue.dataset.importSourceName) return;
-                const issueId = issue.id.replace('issue-', '');
-                const processName = document.getElementById(`process-${issueId}`)?.value.trim();
-                const leftDesc = document.getElementById(`leftDesc-${issueId}`)?.value.trim();
-                const rightDesc = document.getElementById(`rightDesc-${issueId}`)?.value.trim();
-                const leftImg = window[`leftImage-${issueId}`];
-                const rightImg = window[`rightImage-${issueId}`];
-                const leftVideo = window[`leftVideo-${issueId}`];
-                const rightVideo = window[`rightVideo-${issueId}`];
-                if (!processName && !leftDesc && !rightDesc && !leftImg && !rightImg && !leftVideo && !rightVideo) {
-                    if (issue.dataset.keepBlank === 'true') {
-                        emptySlots.push(issueId);
-                        return;
-                    }
-                    mergedDescriptionStates.delete(String(issueId));
-                    issue.remove();
+            const available = [];
+            for (const page of getLayoutPages()) {
+                if (page.locked || page.merged) continue;
+                for (const type of getIssueTypes(page.id)) {
+                    if (!hasIssueContent(page.id, type)) available.push({issueId:page.id, type});
                 }
-            });
-            renumberIssues();
-            scheduleDraftSave();
-            return emptySlots;
+            }
+            return available;
         }
 
         let currentIssuePage = 0;
@@ -3922,7 +4028,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             issues.forEach((issue, index) => {
                 const visible = Math.floor(index / ISSUES_PER_SCREEN) === currentIssuePage;
                 issue.style.display = visible ? '' : 'none';
-                for (const type of ['left', 'right']) {
+                for (const type of getIssueTypes(issue.id.slice(6))) {
                     const entry = photoPreviews.get(getDraftMediaKey(issue.id.slice(6), type));
                     if (entry) visible ? showPhotoPreview(entry) : hidePhotoPreview(entry);
                 }
@@ -3932,13 +4038,14 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 bar.hidden = issues.length <= ISSUES_PER_SCREEN;
                 bar.innerHTML = `<nav aria-label="照片分页" class="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-3">
                     <button type="button" onclick="turnIssuePage(-1)" ${currentIssuePage === 0 ? 'disabled' : ''} class="rounded border px-3 py-2 disabled:opacity-40">上一组</button>
-                    <span class="text-center text-sm">第 ${currentIssuePage + 1}/${pages} 组<br><small>每组最多4张，导出包含全部</small></span>
+                    <span class="text-center text-sm">第 ${currentIssuePage + 1}/${pages} 组<br><small>每组最多2页，导出包含全部</small></span>
                     <button type="button" onclick="turnIssuePage(1)" ${currentIssuePage === pages - 1 ? 'disabled' : ''} class="rounded border px-3 py-2 disabled:opacity-40">下一组</button>
                 </nav>`;
             }
         }
 
         function turnIssuePage(step) {
+            window.pptMobileView?.close();
             currentIssuePage += step;
             refreshIssuePages();
             traceRuntime('切换照片组', { group: currentIssuePage + 1 });
@@ -3954,6 +4061,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         function addIssueAndShow() {
+            if (window.pptProcessReport) return;
+            resetLayoutHistory();
             const input = document.getElementById('add-pages-count');
             updateAddPagesLabel();
             if (!input.reportValidity()) return;
@@ -3976,6 +4085,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 if (label) label.textContent = `第 ${index + 1} 页PPT`;
             });
             refreshIssuePages();
+            refreshLayoutControls();
         }
 
         // 生成PPT
@@ -3987,7 +4097,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 [
                     document.getElementById(`process-${issueId}`)?.value,
                     document.getElementById(`leftDesc-${issueId}`)?.value,
-                    document.getElementById(`rightDesc-${issueId}`)?.value
+                    document.getElementById(`rightDesc-${issueId}`)?.value,
+                    document.getElementById(`thirdDesc-${issueId}`)?.value
                 ].forEach(text => {
                     const value = String(text || '').trim();
                     if (value && !texts.includes(value)) texts.push(value);
@@ -4015,6 +4126,41 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             } finally {
                 generatingPPT = false;
             }
+        }
+
+        // 预览和导出共用相同的图文位置、合并和末页规则。预览只取本页缩略图，视频显示占位。
+        async function prepareIssueSlide(issue, generatedScale, exportOptions, translations, preview = false) {
+            const preparedImageCache = new Map();
+            const issueId = issue.id.replace('issue-', '');
+            const processName = bilingualPPTText(document.getElementById(`process-${issueId}`)?.value, translations);
+            const types = getIssueTypes(issueId);
+            const paired = Boolean(issue.dataset.importSourceName || issue.processSlide?.paired || issue.dataset.paired === 'true');
+            const merged = types.length === 2 && isIssueDescriptionMerged(issueId);
+            const all = types.map(type => ({
+                img: (preview && photoPreviews.get(getDraftMediaKey(issueId, type))?.blob) || window[`${type}Image-${issueId}`],
+                video: window[`${type}Video-${issueId}`],
+                videoName: window[`${type}VideoName-${issueId}`],
+                desc: bilingualPPTText(document.getElementById(`${type}Desc-${issueId}`)?.value, translations)
+            }));
+            // 手动留白页和整改前后对照页保留位置；普通末页只排实际有内容的格子。
+            const filled = all.filter(item => item.img || item.video || (item.desc && !merged));
+            const slots = paired || !filled.length ? all : filled;
+            const panels = getPPTXPanelLayout(slots.length);
+            const data = {
+                processName, paired, count: slots.length, layout: types.length,
+                layoutCustom: issue.dataset.layoutCustom === 'true', defaultLayout: getDefaultLayout(),
+                descMerged: merged && slots.length === 2
+            };
+            for (const [i, item] of slots.entries()) {
+                const prefix = ['left', 'right', 'third'][i];
+                const frameRatio = panels[i].w * generatedScale.x / (panels[i].h * generatedScale.y);
+                data[prefix + 'Img'] = await preparePPTImage(item.img, frameRatio, exportOptions, preparedImageCache);
+                if (preview && item.video) data[prefix + 'Placeholder'] = '视频';
+                else data[prefix + 'Video'] = item.video;
+                data[prefix + 'VideoName'] = item.videoName;
+                data[prefix + 'Desc'] = item.desc;
+            }
+            return data;
         }
 
         async function generatePPTReady() {
@@ -4062,31 +4208,16 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     pptx.subject = '问题整改';
                     pptx.company = 'Caresun International Group Limited';
 
-                    const imageFrameRatio = 4.15 / (4.1 - 0.62 - 0.14);
-                    const preparedImageCache = new Map();
                     const coverSlide = addScaledPPTSlide(pptx, generatedScale);
                     renderCompanyCoverSlide(pptx, coverSlide, coverTitle, await loadCompanyCover(), reportDate);
                     let pageNum = 0;
 
                     for (const issue of issues) {
                         pageNum++;
-                        const issueId = issue.id.replace('issue-', '');
-                        const processName = bilingualPPTText(document.getElementById(`process-${issueId}`)?.value, translations);
-                        const leftDesc = bilingualPPTText(document.getElementById(`leftDesc-${issueId}`)?.value, translations);
-                        const rightDesc = bilingualPPTText(document.getElementById(`rightDesc-${issueId}`)?.value, translations);
-                        const leftImg = window[`leftImage-${issueId}`];
-                        const rightImg = window[`rightImage-${issueId}`];
-                        const leftVideo = window[`leftVideo-${issueId}`];
-                        const rightVideo = window[`rightVideo-${issueId}`];
-                        const leftVideoName = window[`leftVideoName-${issueId}`];
-                        const rightVideoName = window[`rightVideoName-${issueId}`];
                         setMediaProgress(`正在生成PPT ${pageNum}/${issues.length} 页…`);
-                        const leftPptImage = await preparePPTImage(leftImg, imageFrameRatio, exportOptions, preparedImageCache);
-                        const rightPptImage = await preparePPTImage(rightImg, imageFrameRatio, exportOptions, preparedImageCache);
-
+                        const data = await prepareIssueSlide(issue, generatedScale, exportOptions, translations);
                         const slide = addScaledPPTSlide(pptx, generatedScale, Boolean(exportOptions.bilingual));
-                        await renderCompanySlide(pptx, slide, { processName, leftImg: leftPptImage, leftDesc, rightImg: rightPptImage, rightDesc, leftVideo, rightVideo, leftVideoName, rightVideoName, pageNum, total: issues.length });
-                        preparedImageCache.clear();
+                        await renderCompanySlide(pptx, slide, data);
                         await yieldForMedia();
                     }
 
@@ -4254,10 +4385,26 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             }
         }
 
+        // 公司模板基准画布 10 × 5.625。预览、生成和读回使用同一组图文区域。
+        function getPPTXPanelLayout(count) {
+            if (count === 1) return [{
+                x: 0.56, y: 1.20, w: 5.37, h: 4.04, labelX: 6.32, labelY: 2.27, labelW: 3.16, labelH: 2.65
+            }];
+            if (count === 3) return [0.48, 3.55, 6.62].map(x => ({
+                x, y: 1.34, w: 2.90, h: 2.76, labelX: x, labelY: 4.24, labelW: 2.90, labelH: 1.04
+            }));
+            return [0.7, 5.05].map(x => ({
+                x, y: 1.18, w: 4.15, h: 3.34, labelX: x, labelY: 4.66, labelW: 4.15, labelH: 0.62
+            }));
+        }
+
         async function renderCompanySlide(pptx, slide, data) {
             const processName = (data.processName || '').trim();
-            const sharedDesc = getSharedPPTXDescription(data.leftDesc, data.rightDesc);
-            const sharedPanelHeight = 4.1;
+            const count = data.paired ? 2 : data.count || (data.omitEmptyRight ? 1 : data.layout || 2);
+            const layout = Math.max(data.layout || count, count);
+            const sharedDesc = count === 2 && data.descMerged && getSharedPPTXDescription(data.leftDesc, data.rightDesc);
+            const marker = ['嘉新排版', count, layout, data.defaultLayout || layout,
+                Number(!!data.layoutCustom), Number(!!data.paired), Number(!!sharedDesc)].join(':');
             slide.background = { color: 'FFFFFF' };
 
             slide.addImage({
@@ -4266,6 +4413,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 w: 855350 / 1219200, h: 856904 / 1219200
             });
             slide.addShape(pptx.ShapeType.rect, {
+                objectName: marker,
                 x: 451478 / 1219200, y: 1064873 / 1219200,
                 w: 190566 / 1219200, h: 190566 / 1219200,
                 fill: { color: '70AD47' },
@@ -4278,7 +4426,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             });
             if (processName) {
                 slide.addText(processName, {
-                    x: 0.78, y: 0.34, w: 2.8, h: 0.38,
+                    x: 0.78, y: 0.14, w: 7.98, h: 0.72, fit: 'shrink', margin: 0,
                     fontFace: '微软雅黑',
                     fontSize: 26,
                     color: '70AD47',
@@ -4288,32 +4436,27 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 });
             }
 
-            await drawImagePanel(pptx, slide, {
-                label: sharedDesc ? '' : data.leftDesc || '',
-                img: data.leftImg,
-                video: data.leftVideo,
-                videoName: data.leftVideoName,
-                placeholder: '图片',
-                x: 0.7, y: 1.18, w: 4.15, h: sharedPanelHeight,
-                color: '70AD47',
-                fill: 'F8FAFC',
-                labelStyle: 'outline',
-                hideLabel: sharedDesc,
-                reserveLabelSpace: sharedDesc
-            });
-            if (!data.omitEmptyRight) {
+            for (const [i, panel] of getPPTXPanelLayout(count).entries()) {
+                const prefix = ['left', 'right', 'third'][i];
+                const label = data[prefix + 'Desc'] || '';
                 await drawImagePanel(pptx, slide, {
-                    label: sharedDesc ? '' : data.rightDesc || '',
-                    img: data.rightImg,
-                    video: data.rightVideo,
-                    videoName: data.rightVideoName,
-                    placeholder: '图片',
-                    x: 5.05, y: 1.18, w: 4.15, h: sharedPanelHeight,
-                    color: '70AD47',
-                    fill: 'F8FAFC',
-                    labelStyle: 'outline',
-                    hideLabel: sharedDesc,
-                    reserveLabelSpace: sharedDesc
+                    x: panel.x, y: panel.y, w: panel.w, h: panel.h,
+                    img: data[prefix + 'Img'], video: data[prefix + 'Video'], videoName: data[prefix + 'VideoName'],
+                    placeholder: data[prefix + 'Placeholder'] || '图片', color: '70AD47', fill: 'F8FAFC', hideLabel: true
+                });
+                if (!label || sharedDesc) continue;
+                if (count === 1) {
+                    slide.addText('问题描述', {
+                        objectName: '嘉新说明标题', x: panel.labelX, y: 1.83, w: panel.labelW, h: 0.36,
+                        fontFace: '微软雅黑', fontSize: 16, color: '558B37', bold: true,
+                        align: 'left', valign: 'middle', margin: 0
+                    });
+                }
+                slide.addText(label, {
+                    x: panel.labelX, y: panel.labelY, w: panel.labelW, h: panel.labelH,
+                    fontFace: '汉仪旗黑', fontSize: count === 1 ? 22 : 16, color: '000000',
+                    align: count === 1 ? 'left' : 'center', valign: count === 1 ? 'top' : 'middle',
+                    fit: 'shrink', margin: 0
                 });
             }
 
@@ -4532,7 +4675,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
             if (opt.img) {
                 if (typeof opt.img === 'object' && opt.img.fitMode === 'contain' && opt.img.width && opt.img.height) {
-                    const imageRatio = opt.img.width / opt.img.height;
+                    const imageRatio = opt.img.width / opt.img.height / (slide.photoScale || 1);
                     const frameRatio = imgW / imgH;
                     let drawW = imgW;
                     let drawH = imgH;
@@ -4542,7 +4685,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         drawW = imgH * imageRatio;
                     }
                     slide.addShape(pptx.ShapeType.rect, {
-                        x: imgX, y: imgY, w: imgW, h: imgH,
+                        objectName: '嘉新照片框', x: imgX, y: imgY, w: imgW, h: imgH,
                         fill: { color: 'F1F8EF' },
                         line: { color: '70AD47' }
                     });
@@ -4569,12 +4712,12 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 });
             } else {
                 slide.addShape(pptx.ShapeType.rect, {
-                    x: imgX, y: imgY, w: imgW, h: imgH,
+                    objectName: '嘉新照片框', x: imgX, y: imgY, w: imgW, h: imgH,
                     fill: { color: opt.fill },
                     line: { color: opt.color, width: 1, dashType: 'dash' }
                 });
                 slide.addText(opt.placeholder, {
-                    x: imgX, y: imgY + imgH / 2 - 0.18, w: imgW, h: 0.36,
+                    objectName: '嘉新图片占位', x: imgX, y: imgY + imgH / 2 - 0.18, w: imgW, h: 0.36,
                     fontSize: 15, color: opt.color, align: 'center'
                 });
             }
@@ -4647,7 +4790,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 const input = document.getElementById('ppt-file-name');
                 input.defaultValue = defaultName;
                 input.value = defaultName;
-                document.getElementById('ppt-image-fit-mode').value = 'balanced';
+                document.getElementById('ppt-image-fit-mode').value = 'contain';
                 document.getElementById('ppt-image-distortion').value = '45';
                 document.getElementById('ppt-bilingual-mode').checked = false;
                 document.getElementById('ppt-export-settings').open = false;

@@ -32,6 +32,12 @@
             tip: '离开前留意草稿是否已保存。更换手机或浏览器前，先把重要报告导出到本地。'
         }
     ];
+    if (document.getElementById('layout-bar')) {
+        slides[0].body = '在「资料导入」选择每页 1、2 或 3 个问题，默认 2 个。点「添加照片」可按顺序批量排图。';
+        slides[0].tip = '想只改一页，点页码旁的「本页」按钮。多出来的图文会顺延，调整后可以撤销。';
+        slides[1].body = '点任意照片可看大图、写说明和标注。手机点「上一张」「下一张」连续填写，点「完成」回到整页。';
+        slides[1].tip = '点「本页添加第 3 个问题」，可拍照、选图或从同工序的下一页移入。生成前点「预览」核对图文。';
+    }
     const faqIndex = slides.length;
     const total = faqIndex + 1;
     const dialog = document.getElementById('ppt-guide-dialog');

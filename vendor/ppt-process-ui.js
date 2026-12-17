@@ -48,6 +48,7 @@
       .resultline{display:flex;align-items:center;gap:8px;margin:5px 0;overflow-wrap:anywhere}
       #proc-files{margin:8px 0}#proc-plan{margin:8px 0;white-space:pre-line;overflow-wrap:anywhere} .main{margin:8px 0}
       @media(max-width:460px){#proc-body{padding:12px}#proc-list.grid{gap:7px}.page-meta,.page-choices{padding-left:5px;padding-right:5px}.page-choices button{padding:3px 4px}.tabs button{flex:1}.line{gap:6px}}
+      @media(max-width:560px){.page-card.three-up{grid-column:1/-1}.three-up .page-choices button{min-height:44px}}
     </style>
     <dialog id="proc-dialog" aria-labelledby="proc-title"><section id="proc-body">
       <header><h2 id="proc-title">工序工具箱</h2><button id="proc-close" type="button">返回工具</button></header>
@@ -242,7 +243,7 @@
     function itemName(unit, i, entries) {
         if (unit.sourceSlidePath) return '整页';
         if (unit.paired) return '前后对照';
-        return entries.length === 1 ? '照片' : '图'+(i+1);
+        return entries.length === 1 ? '照片' : '图'+(unit.photoNumber || i+1);
     }
     function cutButton(unit, label, group, isPage) {
         const end = unit.pairId || unit.id, active = cuts.has(end);
@@ -257,7 +258,7 @@
     }
     function fillChoices(container, entries) {
         container.replaceChildren();
-        container.style.setProperty('--photo-columns', entries.length > 1 ? '2' : '1');
+        container.style.setProperty('--photo-columns', String(Math.min(3, entries.length || 1)));
         if (!entries.length) {container.append(el('span','仅供预览','muted'));return;}
         entries.forEach(({unit,group}, i) => {
             const label = itemName(unit,i,entries)+'·'+group.number+'组';
@@ -324,6 +325,7 @@
         const pages = pageEntries();
         for (const [page, {card,bands,choices}] of cards) {
             const entries = pages.get(page);
+            card.classList.toggle('three-up', entries.length >= 3);
             bands.replaceChildren();
             for (const {group} of entries) {const band=el('span','','band');color(band,group);bands.append(band);}
             const backgrounds = entries.map(({group}) => groupColors(group)[1]);

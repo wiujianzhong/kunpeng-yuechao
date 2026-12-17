@@ -9,6 +9,7 @@
     const invalid = () => new Error('工序报告的归属记录不完整或已被改动，请使用原分发文件，避免把问题归错工序。');
     const isText = value => typeof value === 'string' && value.trim().length > 0;
     const emptySlide = () => ({ ids: [], paired: false });
+    const sideNames = ['left', 'right', 'third'];
 
     function check(meta) {
         if (!meta || meta.version !== 1 || !['split', 'return'].includes(meta.kind)
@@ -27,7 +28,7 @@
         if (!assigned.size) throw invalid();
         for (const slide of meta.slides) {
             if (!slide || !Array.isArray(slide.ids) || typeof slide.paired !== 'boolean'
-                || slide.ids.length > 2 || (slide.paired || slide.preserved) && slide.ids.length !== 1) throw invalid();
+                || slide.ids.length > sideNames.length || (slide.paired || slide.preserved) && slide.ids.length !== 1) throw invalid();
             for (const id of slide.ids) if (!assigned.delete(id)) throw invalid();
         }
         if (assigned.size) throw new Error('工序报告中缺少原问题，请保留所有已分发的问题后再导出。');
@@ -117,14 +118,18 @@
             if (!row || result.shouldPreserve || result.rows.length !== 1) {
                 throw new Error('第 ' + (i + 1) + ' 页的工序问题版式已变化，请用原分发文件补充整改。');
             }
-            if (paired || ids.length === 1 || mode === 'edit') {
-                const pairOnReturn = paired || ids.length === 1;
-                rows.push({ ...row, processSlide: { ids, paired: pairOnReturn } });
+            if (!paired && row.count && row.count !== ids.length) throw invalid();
+            if (!paired && sideNames.slice(0, ids.length).some(key => !row[key]?.image && !row[key]?.video)) throw invalid();
+            if (paired || mode === 'edit') {
+                const pairOnReturn = paired || (ids.length === 1 && !row.count);
+                // 工序回报只展示已分发的格子，尾页不足三张时不提示添加额外问题。
+                rows.push({ ...row, layout: pairOnReturn ? 2 : ids.length, processSlide: { ids, paired: pairOnReturn } });
             } else {
-                for (const [index, side] of [row.left, row.right].entries()) {
-                    if (!side?.image && !side?.video && !side?.title) throw invalid();
-                    rows.push({ processName: row.processName, left: side, right: null, descMerged: false,
-                        processSlide: { ids: [ids[index]], paired: true } });
+                // 每张独立问题照都带着自己的原编号进入整改前后对照页。
+                for (const [index, id] of ids.entries()) {
+                    const side = row[sideNames[index]];
+                    rows.push({ processName: row.processName, left: side, right: null, layout: 2, descMerged: false,
+                        processSlide: { ids: [id], paired: true } });
                 }
             }
         }
@@ -136,10 +141,14 @@
         const rows = issues.map((node, i) => {
             if (!node.processSlide) throw new Error('第 ' + (i + 1) + ' 个填写页是新增页，无法对应原问题。请把整改结果放在对应问题的右侧，并移除额外页。');
             const rowId = node.id.slice(6);
-            for (const side of node.processSlide.ids.length === 2 ? ['left', 'right'] : ['left']) {
+            for (const side of sideNames.slice(0, node.processSlide.ids.length)) {
                 if (!window[side + 'Image-' + rowId] && !window[side + 'Video-' + rowId]) {
                     throw new Error('第 ' + (i + 1) + ' 个填写页缺少原问题的照片或视频，请恢复后再导出，以便按原问题汇总。');
                 }
+            }
+            if (!node.processSlide.paired && sideNames.slice(node.processSlide.ids.length).some(side =>
+                window[side + 'Image-' + rowId] || window[side + 'Video-' + rowId] || document.getElementById(side + 'Desc-' + rowId)?.value.trim())) {
+                throw new Error('第 ' + (i + 1) + ' 个填写页有额外问题，无法对应原分发记录，请移除后再导出。');
             }
             return node.processSlide;
         });

@@ -8,7 +8,7 @@ async function preparePPTXImport(file, mode) {
     for (const [index, row] of rows.entries()) {
         setMediaProgress(`正在检查新报告的照片和文字 ${index + 1}/${rows.length}…`);
         row.id = issueCount + index + 1;
-        for (const type of ['left', 'right']) {
+        for (const type of ['left', 'right', 'third']) {
             const side = row[type];
             if (!side?.image && !side?.video) continue;
             const blob = await readMediaBlob(side.video || side.image);
@@ -30,7 +30,7 @@ function currentPPTXWorkSummary() {
     const { issues } = collectDraftState();
     const summary = { issues: issues.length, photos: 0, videos: 0, preserved: importedPPTX?.preservedSlides.length || 0, extracted: extractedPPTXTextRows.length };
     for (const item of issues) {
-        for (const kind of [item.leftKind, item.rightKind]) {
+        for (const kind of [item.leftKind, item.rightKind, item.thirdKind]) {
             if (kind === 'image') summary.photos++;
             if (kind === 'video') summary.videos++;
         }
@@ -70,11 +70,11 @@ async function replaceStoredPPTXDraft(draft, records) {
     }
 }
 
-function releasePPTXIssueData(ids) {
+function releasePPTXIssueData(ids, oldKeys) {
     for (const id of ids) {
         mergedDescriptionStates.delete(String(id));
-        for (const type of ['left', 'right']) {
-            const key = getDraftMediaKey(id, type);
+        for (const type of ['left', 'right', 'third']) {
+            const key = oldKeys?.get(id + ':' + type) || getDraftMediaKey(id, type);
             clearPhotoPreview(key);
             savedPhotoMarkups.delete(key);
             draftPendingMedia.delete(key);
@@ -92,10 +92,16 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
     const container = document.getElementById('issues-container');
     const previous = document.createDocumentFragment();
     const oldIds = Array.from(container.children, issue => issue.id.slice(6));
+    // 重新排版过的页面可能仍在引用原来的媒体键，须在旧节点移除之前读取。
+    const oldKeys = new Map();
+    for (const id of oldIds) {
+        for (const type of ['left', 'right', 'third']) oldKeys.set(id + ':' + type, getDraftMediaKey(id, type));
+    }
     const oldSource = importedPPTX;
     const oldReport = window.pptProcessReport;
     const oldCount = issueCount;
     const oldPage = currentIssuePage;
+    const oldLayout = window.getDefaultLayout?.();
     clearTimeout(draftSaveTimer);
     isRestoringDraft = true;
     container.setAttribute('inert', '');
@@ -105,11 +111,14 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
         importedPPTX = source;
         window.pptProcessReport = prepared.processReport || null;
         currentIssuePage = 0;
+        window.setDefaultLayout?.(mode === 'edit' ? rows.find(row => row.defaultLayout)?.defaultLayout : 2);
         for (const row of rows) {
             const id = addEmptyIssue(row.id, mode === 'rectify' ? fileName : '', mode === 'edit' ? fileName : '');
             if (row.processSlide) document.getElementById('issue-' + id).processSlide = row.processSlide;
+            if (row.paired) document.getElementById('issue-' + id).dataset.paired = 'true';
+            window.applyIssueLayout?.(id, mode === 'rectify' ? 2 : row.layout || (row.third ? 3 : 2), row.layoutCustom);
             document.getElementById(`process-${id}`).value = row.processName || '';
-            for (const type of ['left', 'right']) {
+            for (const type of window.getIssueTypes?.(id) || ['left', 'right']) {
                 const side = row[type];
                 document.getElementById(`${type}Desc-${id}`).value = side?.title || (type === 'right' && mode === 'rectify' ? '已整改' : '');
                 if (side?.record) await applyMediaRecord(id, type, side.record, draftAvailable, side.videoData);
@@ -127,6 +136,7 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
         window.pptProcessReport = oldReport;
         issueCount = oldCount;
         currentIssuePage = oldPage;
+        window.setDefaultLayout?.(oldLayout);
         renumberIssues();
         refreshBatchImagesFromIssues();
         throw error;
@@ -135,7 +145,8 @@ async function replacePPTXWorkspace(prepared, mode, fileName) {
         isRestoringDraft = false;
         scheduleDraftSave();
     }
-    releasePPTXIssueData(oldIds);
+    window.resetLayoutHistory?.();
+    releasePPTXIssueData(oldIds, oldKeys);
     for (const record of records) if (draftAvailable) draftMediaKeys.add(record.key);
     defaultProcessTitle = '';
     activePasteTarget = null;

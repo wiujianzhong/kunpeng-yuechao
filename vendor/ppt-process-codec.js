@@ -4,6 +4,7 @@
     const mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
     const relNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
     const serialize = doc => new XMLSerializer().serializeToString(doc);
+    const sidesInOrder = ['left', 'right', 'third'];
     const emptyPanel = text => /^(?:图片|整改前照片|整改后照片)$/.test(text.trim());
     const endText = text => /^(?:结束语|结|thank\s*you[.!！]?|谢谢(?:大家)?[。！!]?|汇报完毕[，, ]*(?:谢谢大家)?[。！!]?)$/i.test(text.trim());
     const genericTop = text => /^(?:问题描述|检查照片|现场照片|整改前(?:照片)?|整改后(?:照片)?|已整改|图片|第\s*\d+\s*页)$/.test(text.trim());
@@ -72,6 +73,7 @@
             const ids = new Set();
             const rels = relPart ? parsePPTXRels(await relPart.async('text'), getPPTXPartDirectory(path), ids) : {};
             checkPPTXRelationshipRefs(doc, ids, path);
+            const layout = typeof readPPTXLayout === 'function' ? readPPTXLayout(doc) : null;
             const texts = collectPPTXTextBoxes(doc, toolReport);
             const fail = () => { throw new Error('第 ' + page + ' 页无法与分发的问题对应，请使用原工序报告补整改后再导出。'); };
             const whole = (label, heading = '') => {
@@ -103,7 +105,14 @@
             if (!media) media = await collectPPTXIssuePictures(zip, doc, rels, size, true, true);
             if (!tag && !media.pictures.length && bodyTexts.length && bodyTexts.every(t => endText(t.text))) continue;
             if (media.hasOriginalMedia || media.hasFullPageImage) { whole('原版图文', top); continue; }
-            const ordered = orderedPictures(media.pictures);
+            const ordered = layout ? media.pictures.sort((a, b) => a.x - b.x) : orderedPictures(media.pictures);
+            const editRow = getPPTXEditRow([...ordered], texts, size, toolReport, layout);
+            // 混合纯文字与照片的检查页不能只分发其中有图的部分。
+            if (layout && (!editRow || (!layout.paired && layout.count !== ordered.length))) {
+                if (tag) fail();
+                whole('原版图文', top);
+                continue;
+            }
             const firstImageY = ordered.length ? Math.min(...ordered.map(p => p.y)) : 0;
             let heading = ordered.length ? headingAbove(texts, firstImageY, size.height) : top;
             if (!ordered.length) {
@@ -134,8 +143,10 @@
             const captions = bodyTexts.filter(t => t.text !== heading && !(hasColumnHeads && photoHeads.includes(t)));
             heading = takeHeading(heading);
             const shared = ordered.length === 2 ? findPPTXSharedDescriptionText(ordered, captions) : null;
-            const editRow = getPPTXEditRow([...ordered], texts, size, toolReport);
+            if (layout && editRow?.processName) heading = editRow.processName;
             const sides = ordered.map((pic, idx) => {
+                const side = editRow?.[sidesInOrder[idx]];
+                if (layout && side?.image) return { image: pic.image, title: side.title || '' };
                 const text = findPPTXDescriptionText(pic, captions) ||
                     (ordered.length === 1 ? findPPTXSinglePictureDescriptionText(pic, captions) : shared);
                 const sideName = pic.x + pic.w / 2 > size.width * 0.52 ? 'right' : 'left';
@@ -147,7 +158,8 @@
                 || texts.some(t => t.cx > size.width * 0.52 && rectifiedMarker.test(t.text)));
             const namedPair = getPPTXNodes(doc, 'pic').some(pic =>
                 getPPTXFirstNode(pic, 'cNvPr')?.getAttribute('name') === '工序整改前照片');
-            if (tag?.paired || (!tag && (rightMarked || namedPair))) {
+            const paired = tag?.paired ?? layout?.paired ?? (rightMarked || namedPair);
+            if (paired) {
                 if ((tag && tag.ids.length !== 1) || sides.length > 2) fail();
                 const onlyRight = sides.length === 1 && ordered[0].x + ordered[0].w / 2 > size.width * 0.52;
                 units.push({ ...base, id: tag?.ids[0] || 'p' + page + 's1', heading,
@@ -157,6 +169,9 @@
             } else {
                 if (tag && tag.ids.length !== sides.length) fail();
                 sides.forEach((left, idx) => units.push({ ...base, id: tag?.ids[idx] || 'p' + page + 's' + (idx + 1),
+                    photoNumber: idx + 1, layout: layout?.layout || 2,
+                    defaultLayout: layout?.defaultLayout, layoutCustom: !!layout?.layoutCustom,
+                    descMerged: !!editRow?.descMerged,
                     heading: hasColumnHeads ? photoHeads[idx]?.text || heading : heading, left }));
             }
         }
@@ -175,13 +190,17 @@
         let open = null;
         for (const unit of units) {
             const heading = unit.group || group || unit.heading || '';
-            if (open && !unit.paired && !unit.sourceSlidePath && open.heading === heading) {
+            const capacity = unit.paired ? 2 : unit.layout || 2;
+            const fixed = unit.layoutCustom || unit.descMerged;
+            // 同组连续排图；单独设置或共用说明的页只容纳原页的问题。
+            if (open && !unit.paired && !unit.sourceSlidePath && open.heading === heading
+                && open.capacity === capacity && (!(open.fixed || fixed) || open.units[0].page === unit.page)) {
                 open.units.push(unit);
-                open = null;
+                if (open.units.length >= capacity) open = null;
             } else {
-                const page = { units: [unit], heading };
+                const page = { units: [unit], heading, capacity, fixed };
                 pages.push(page);
-                open = unit.paired || unit.sourceSlidePath ? null : page;
+                open = unit.paired || unit.sourceSlidePath || capacity === 1 ? null : page;
             }
         }
         return pages;
@@ -202,10 +221,11 @@
         const assets = texhong ? await loadTexhongTemplateAssets() : await loadCompanyCover();
         renderCompanyCoverSlide(deck, makeSlide(), title, assets, formatToday());
         const pages = pagesFor(units, group);
+        const defaultLayout = units.find(unit => unit.defaultLayout)?.defaultLayout;
         const slides = [{ ids: [], paired: false }];
         const native = [];
         for (const [i, page] of pages.entries()) {
-            const [first, second] = page.units;
+            const [first, second, third] = page.units;
             const slide = makeSlide();
             const tag = { ids: page.units.map(unit => unit.id), paired: !!first.paired };
             slides.push(tag);
@@ -218,10 +238,12 @@
                 continue;
             }
             const left = first.left, right = first.paired ? first.right : second?.left;
-            const frame = 4.15 / (4.1 - 0.62 - (texhong ? 0.1 : 0.14));
+            const count = first.paired ? 2 : page.units.length;
+            const panel = typeof getPPTXPanelLayout === 'function' ? getPPTXPanelLayout(count)[0] : null;
+            const frame = panel ? panel.w / panel.h : 4.15 / (4.1 - 0.62 - (texhong ? 0.1 : 0.14));
             const cache = new Map();
             const photo = side => preparePPTImage(side?.image, frame, { imageFitMode: 'contain' }, cache);
-            const leftImg = await photo(left), rightImg = await photo(right);
+            const leftImg = await photo(left), rightImg = await photo(right), thirdImg = await photo(third?.left);
             if (first.paired) {
                 const addImage = slide.addImage.bind(slide);
                 slide.addImage = options => {
@@ -235,9 +257,12 @@
             }
             await renderCompanySlide(deck, slide, {
                 processName: page.heading,
-                leftImg, rightImg,
+                leftImg, rightImg, thirdImg,
+                layout: page.capacity, count,
+                layoutCustom: !!first.layoutCustom, defaultLayout: defaultLayout || page.capacity,
+                paired: !!first.paired, descMerged: !!(first.descMerged && second?.descMerged),
                 omitEmptyRight: meta?.kind === 'split' && !first.paired && !second,
-                leftDesc: left?.title || '', rightDesc: right?.title || '',
+                leftDesc: left?.title || '', rightDesc: right?.title || '', thirdDesc: third?.left?.title || '',
                 pageNum: i + 1, total: pages.length
             }, assets);
         }

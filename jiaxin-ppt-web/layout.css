@@ -1,0 +1,49 @@
+#issues-container [hidden], #layout-bar[hidden], #layout-result[hidden], #batch-dropzone[hidden],
+form:has(#add-pages-count)[hidden] { display:none!important }
+.issue-media-grid { display:grid; grid-template-columns:repeat(var(--issue-columns,2),minmax(0,1fr)); gap:12px }
+.issue-media-grid .media-slot { min-width:0 }
+.issue-media-grid img.image-preview { object-fit:contain; background:#f1f5f9 }
+[data-layout="1"] .issue-media-grid { max-width:660px; margin:auto }
+[data-layout="3"] .media-drop-area { min-height:0 }
+#layout-bar, #layout-bar>div, .layout-top, #layout-result { display:flex;align-items:center;justify-content:space-between;gap:8px }
+#layout-bar { margin-top:14px; flex-wrap:wrap; color:#334155; font-size:15px; font-weight:600 }
+#layout-bar>div { flex:1; max-width:280px; background:#f1f5f9; padding:3px; border-radius:11px; gap:3px }
+#layout-bar button { flex:1; border-radius:8px; min-height:44px; min-width:44px; color:#475569 }
+#layout-bar button[aria-pressed=true], #layout-options .layout-primary { background:#2165d8; color:white }
+.page-layout-trigger, .add-to-page { min-height:44px; font-size:14px; font-weight:600; color:#1555b5; background:#eff6ff; border-radius:9px }
+.page-layout-trigger { display:inline-flex; align-items:center; gap:8px; padding:0 12px; white-space:nowrap }
+.page-layout-trigger::after { content:""; display:block; height:7px; width:7px; border-right:2px solid; border-bottom:2px solid; transform:translateY(-2px) rotate(45deg) }
+.layout-custom-tag { color:#207144; font-size:13px; font-weight:550 }
+.add-to-page { display:block; width:100%; margin-top:12px; border:1px dashed #88afe3 }
+.jx-enlarged .add-to-page { display:none }
+#layout-result { position:sticky; top:8px; margin-bottom:10px; z-index:15; font-size:14px; color:#234764; background:white; border:1px solid #c4dbf4; border-radius:10px; padding:3px 12px; box-shadow:0 4px 18px #17385017 }
+#layout-result button { color:#175acc; font-weight:600; min-height:44px; white-space:nowrap }
+#layout-dialog { padding:0; width:min(400px,calc(100% - 20px)); max-width:none; max-height:92vh; max-height:92dvh; overflow:auto; margin:auto; border:0; background:white; color:#1d3047; border-radius:16px; box-shadow:0 12px 48px #22365530 }
+#layout-dialog:not([open]) { display:none }
+#layout-dialog::backdrop { background:#10223c73 }
+.layout-content { padding:12px 18px max(18px,env(safe-area-inset-bottom)) }
+.layout-top h2 { font-size:18px; font-weight:650 }
+#layout-close { min-width:44px; height:44px; font-size:28px; color:#506578 }
+#layout-note { font-size:14px; line-height:1.65; color:#526379; margin:2px 0 13px; overflow-wrap:anywhere }
+#layout-options { display:grid; gap:9px }
+#layout-options button { min-height:46px; border-radius:9px; background:#edf3fa; color:#243d57; font-size:15px; font-weight:600; padding:8px 10px }
+#layout-options button:disabled, #layout-preview:disabled { opacity:.48 }
+#ppt-output-actions { display:flex; gap:8px }
+#layout-preview { flex:none; padding:0 18px; font-weight:650; color:#175ac3; background:#fff; border:1px solid #b6cff5; border-radius:12px; box-shadow:0 4px 12px #2643660d }
+#layout-dialog.with-preview { width:min(920px,calc(100% - 16px)) }
+.with-preview #layout-options { grid-template-columns:1fr 1fr }
+.layout-full-text { grid-column:1/-1; color:#243d57; font-size:14px; white-space:pre-line; overflow-wrap:anywhere }
+@media(max-width:767px) {
+    #layout-dialog:not(.with-preview) { margin:auto 0 0; width:100%; border-radius:18px 18px 0 0 }
+    #layout-bar { font-size:14px }
+    #layout-bar>div { max-width:205px }
+    .layout-custom-tag { font-size:12px }
+    .page-layout-trigger { padding:0 10px }
+    .with-preview .layout-content { padding-inline:10px }
+}
+@media(max-width:359px){
+    #layout-bar { gap:4px }
+    #layout-bar>div { gap:0 }
+    #layout-preview { padding:0 12px }
+    .page-layout-trigger { font-size:13px; padding:0 7px }
+}
