@@ -8,11 +8,11 @@ const brandFiles = isJiaxin
 const brandDir = isJiaxin ? 'jiaxin-ppt-web' : 'texhong-ppt-web';
 const rootEntry = entry.pathname.endsWith('/');
 const cachePrefix = 'xiaowu-ppt:' + app + ':' + entry.pathname + ':';
-const cacheName = cachePrefix + (isJiaxin ? '2026.12.17-R13.0' : '2026.12.05-R12.1');
+const cacheName = cachePrefix + (isJiaxin ? '2026.12.17-R13.1' : '2026.12.05-R12.1');
 
 if (isJiaxin) {
     for (const resource of ['layout.js','layout.css','mobile-view.js','mobile-view.css','preview.js']) {
-        brandFiles.push(brandDir + '/' + resource + '?v=13');
+        brandFiles.push(brandDir + '/' + resource + '?v=13.1');
     }
 }
 const files = [
@@ -25,14 +25,14 @@ const files = [
     brandDir + (rootEntry ? '/site.webmanifest' : '/pages.webmanifest'),
     brandDir + '/icon-192.png', brandDir + '/icon-512.png', ...brandFiles
 ].map(path => isJiaxin && /^vendor\/ppt-(components|process-meta|process-codec|process-ui|import-workspace)\.js/.test(path)
-    ? path.split('?')[0] + '?v=13' : path);
+    ? path.split('?')[0] + '?v=13.1' : path);
 const ads = ['01-shift-reports.webp', '02-spare-part.webp', '03-team-training.webp']
     .map(name => 'vendor/studio-ads/' + name);
 const fileUrl = path => new URL(path, directory).href;
 const resources = new Set([...files, ...ads].map(fileUrl));
 // 图解只缓存用户实际打开的页面和配图，不占用首页或离线安装的网络。
 const guideFiles = new Set([
-    isJiaxin ? 'vendor/ppt-guide.js?v=13' : 'vendor/ppt-guide.js?v=12', 'vendor/ppt-guide/05-tools.webp?v=12',
+    isJiaxin ? 'vendor/ppt-guide.js?v=13.1' : 'vendor/ppt-guide.js?v=12', 'vendor/ppt-guide/05-tools.webp?v=12',
     ...['01-add','02-edit','03-import','04-save','06-offline'].map(name => 'vendor/ppt-guide/' + name + '.webp')
 ].map(fileUrl));
 const preload = url => new Request(url, { cache: 'no-cache', priority: 'low' });

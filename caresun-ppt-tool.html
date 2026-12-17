@@ -27,15 +27,15 @@
             }
         })();
     </script>
-    <script src="./vendor/ppt-components.js?v=13" defer></script>
+    <script src="./vendor/ppt-components.js?v=13.1" defer></script>
     <script src="./vendor/tailwindcss-cdn.js" defer></script>
     <script src="./vendor/ppt-video-poster.js" defer></script>
-    <script src="./vendor/ppt-import-workspace.js?v=13" defer></script>
-    <link rel="stylesheet" href="./jiaxin-ppt-web/layout.css?v=13">
-    <link rel="stylesheet" href="./jiaxin-ppt-web/mobile-view.css?v=13">
-    <script src="./jiaxin-ppt-web/layout.js?v=13" defer></script>
-    <script src="./jiaxin-ppt-web/mobile-view.js?v=13" defer></script>
-    <script src="./jiaxin-ppt-web/preview.js?v=13" defer></script>
+    <script src="./vendor/ppt-import-workspace.js?v=13.1" defer></script>
+    <link rel="stylesheet" href="./jiaxin-ppt-web/layout.css?v=13.1">
+    <link rel="stylesheet" href="./jiaxin-ppt-web/mobile-view.css?v=13.1">
+    <script src="./jiaxin-ppt-web/layout.js?v=13.1" defer></script>
+    <script src="./jiaxin-ppt-web/mobile-view.js?v=13.1" defer></script>
+    <script src="./jiaxin-ppt-web/preview.js?v=13.1" defer></script>
     <script src="./vendor/ppt-studio-ad.js?v=10.2" defer></script>
     <style>
         body {
@@ -126,25 +126,49 @@
             inset: 0;
         }
         .preview-actions {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0.7rem;
-            display: flex;
+            display: none;
             align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            pointer-events: none;
+            justify-content: space-between;
+            gap: 4px;
+            padding-top: 4px;
         }
-        .preview-actions > * {
-            pointer-events: auto;
+        .media-drop-area.uploaded + .preview-actions { display: flex; }
+        .preview-actions button {
+            min-width: 0;
+            flex: 1;
+            padding: 4px 1px;
+            min-height: 34px;
+            border-radius: 7px;
+            color: #1959af;
+            background: #edf5ff;
+            border: 1px solid #dbeafb;
+            font-size: 14px;
+            font-weight: 550;
+            white-space: nowrap;
         }
-        .preview-status {
-            border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.92);
-            padding: 0.25rem 0.55rem;
-            box-shadow: 0 1px 5px rgba(15, 23, 42, 0.15);
+        .preview-actions .clear-image { color: #a63727; background: #fff6f3; border-color: #f5e0dc; }
+        .preview-actions button:hover { filter: brightness(.97); }
+        .photo-zoom {
+            position: absolute;
+            right: 0;
+            top: 0;
+            display: flex;
+            justify-content: flex-end;
+            align-items: flex-start;
+            width: 40px;
+            height: 40px;
+            padding: 5px;
+            border-radius: 6px;
         }
+        .photo-zoom svg {
+            width: 24px;
+            height: 24px;
+            color: white;
+            background: rgba(14, 31, 42, .68);
+            border-radius: 6px;
+            padding: 4px;
+        }
+        .single-preview video:not(.hidden) ~ .photo-zoom { display: none; }
         .drop-zone.uploaded {
             border-style: solid;
             background: #f8fafc;
@@ -384,7 +408,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 <dialog id="pptx-mode-dialog" class="ppt-import-dialog" role="dialog" aria-modal="true" aria-labelledby="pptx-mode-title" onkeydown="handlePPTXDialogKey(event)" onclick="if (event.target === this) closePPTXDialog(this)">
     <div class="ppt-import-card">
         <h2 id="pptx-mode-title">选择导入方式</h2>
-        <button type="button" id="pptx-mode-rectify" class="ppt-import-option" aria-label="整改" aria-describedby="pptx-rectify-help" data-initial-focus onclick="choosePPTXImportMode('rectify')">整改<span id="pptx-rectify-help">查看原问题，补上整改后的照片和说明。</span></button>
+        <button type="button" id="pptx-mode-rectify" class="ppt-import-option" aria-label="整改" aria-describedby="pptx-rectify-help" data-initial-focus onclick="choosePPTXImportMode('rectify')">整改<span id="pptx-rectify-help">每个问题单独一页，左侧为原问题，右侧补整改照片和说明。</span></button>
         <button type="button" id="pptx-mode-edit" class="ppt-import-option" aria-label="继续编辑" aria-describedby="pptx-edit-help" onclick="choosePPTXImportMode('edit')">继续编辑<span id="pptx-edit-help">接着改原报告里的照片、标题和说明。</span></button>
         <div class="ppt-import-actions"><button type="button" onclick="closePPTXDialog(this.closest('dialog'))">取消</button></div>
     </div>
@@ -472,7 +496,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <a href="./jiaxin-ppt-web/terms.html">源码与支持</a>
                         <a href="./jiaxin-ppt-web/privacy.html">隐私说明</a>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.17 R13.0</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.17 R13.1</span></footer>
                     </div>
                 </details>
             </nav>
@@ -603,7 +627,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 <div class="flex gap-2">
                     <input id="ppt-file-name" type="text" class="min-w-0 flex-1 px-3 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none">
                 </div>
-                <p class="text-xs text-gray-400 mt-2">默认文件名含生成日期，可自行修改。封面日期单独显示。</p>
+                <p id="ppt-name-help" class="text-sm text-slate-600 mt-2">默认文件名含生成日期，可自行修改。</p>
                 <details id="ppt-export-settings" class="mt-4">
                     <summary class="cursor-pointer py-2 text-sm font-semibold text-gray-700">更多设置</summary>
                     <div id="ppt-compress-row" hidden class="mt-2">
@@ -695,7 +719,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'jx_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.17 R13.0';
+        const RUNTIME_BUILD = '2026.12.17 R13.1';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -1648,12 +1672,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             for (const [slideIndex, slidePath] of slidePaths.entries()) {
                 const result = await extractItemsFromPPTXSlide(zip, slidePath, slideSize, slideIndex === 0, toolReport, mode);
                 items.push(...result.items);
-                if (mode === 'edit') rows.push(...(result.rows || []));
-                else rows.push(...result.items.map(item => ({
-                    processName: item.processName, left: { image: item.image, title: item.title },
-                    right: null, descMerged: false
-                })));
-                if (result.shouldPreserve) {
+                rows.push(...(result.rows || []));
+                if (mode === 'edit' && result.shouldPreserve) {
                     await checkPPTXPreservedParts(zip, slidePath, checkedParts);
                     preservedSlides.push({ sourceSlidePath: slidePath, afterIssueCount: rows.length });
                 }
@@ -1745,8 +1765,149 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 .sort((a, b) => getPPTXSlideNumber(a) - getPPTXSlideNumber(b));
         }
 
+        // PPT/WPS 组合内的坐标相对于组的子画布，先换回幻灯片坐标再匹配照片与说明。
+        function rectificationBox(shape) {
+            const box = parsePPTXXfrm(shape);
+            for (let group = shape.parentElement; group?.localName === 'grpSp'; group = group.parentElement) {
+                const properties = getPPTXFirstNode(group, 'grpSpPr');
+                const transform = properties && getPPTXFirstNode(properties, 'xfrm');
+                if (!transform) continue;
+                const bounds = parsePPTXXfrm(group);
+                const start = getPPTXFirstNode(transform, 'chOff'), size = getPPTXFirstNode(transform, 'chExt');
+                const width = emuToInches(size?.getAttribute('cx')), height = emuToInches(size?.getAttribute('cy'));
+                if (!width || !height || !bounds.w || !bounds.h) continue;
+                box.x = bounds.x + (box.x - emuToInches(start?.getAttribute('x'))) * bounds.w / width;
+                box.y = bounds.y + (box.y - emuToInches(start?.getAttribute('y'))) * bounds.h / height;
+                box.w *= bounds.w / width;
+                box.h *= bounds.h / height;
+            }
+            return box;
+        }
+
+        function isRectificationDecoration(pic, box, size) {
+            const props = getPPTXFirstNode(pic, 'cNvPr');
+            if (['1', 'true'].includes(props?.getAttribute('hidden'))) return true;
+            const name = ['name', 'title', 'descr'].map(attr => props?.getAttribute(attr) || '').join(' ');
+            if (/(?:logo|watermark|background|banner|徽标|水印|背景|底纹|装饰|页眉|页脚|企业标识|公司标志|封面图)/i.test(name)) return true;
+            const opacity = getPPTXFirstNode(pic, 'alphaModFix')?.getAttribute('amt');
+            if (opacity && +opacity < 50000) return true;
+            const w = box.w / size.width, h = box.h / size.height;
+            const x = (box.x + box.w / 2) / size.width, y = (box.y + box.h / 2) / size.height;
+            // 以画布比例识别页眉页脚、角标和侧边条，不按图片文件名、出现次数或固定英寸排除重复问题。
+            return (h < 0.28 && (y < 0.16 || y > 0.89))
+                || (w < 0.16 && (x < 0.08 || x > 0.92) && h > 0.72)
+                || (w < 0.16 && h < 0.23 && w * h < 0.018);
+        }
+
+        function rectificationColumns(pictures, texts, size, processSlide) {
+            const width = size.width, height = size.height;
+            const centers = pictures.map(p => p.x + p.w / 2);
+            const firstY = Math.min(...pictures.map(p => p.y));
+            const above = texts.filter(t => t.cy < firstY);
+            const headings = above.filter(t => !/^(?:整改前|整改后)(?:照片|情况)?$/.test(t.text));
+            const heading = headings.find(t => t.titlePlaceholder) || headings[0];
+            const heads = pictures.map((pic, i) => headings.slice().reverse().find(t => t.w < width * 0.55 &&
+                Math.abs(t.cx - centers[i]) < pic.w * 0.48));
+            const individual = new Set(heads.filter(Boolean)).size > 1;
+            const titles = pictures.map(() => []);
+            for (const t of texts) {
+                if (above.includes(t)) continue;
+                const matches = [];
+                for (const [i, p] of pictures.entries()) {
+                    const gap = t.y - p.y - p.h;
+                    const dx = Math.abs(t.cx - centers[i]);
+                    const below = t.cy > p.y + p.h * 0.85 && gap >= -height * 0.06 && gap < height * 0.29;
+                    const side = pictures.length === 1 && (t.x > p.x + p.w - width * 0.03 || t.x + t.w < p.x + width * 0.03)
+                        && t.cy > p.y && t.cy < p.y + p.h + height * 0.06;
+                    if (side || (below && dx < Math.max(width * 0.085, (p.w + t.w) * 0.47))) {
+                        matches.push({ i, distance: dx / width + Math.abs(gap) / height });
+                    }
+                }
+                if (!matches.length) continue;
+                if (matches.length === pictures.length && pictures.length === 2 && t.w > width * 0.65) {
+                    titles.forEach(list => list.push(t.text));
+                } else titles[matches.sort((a,b) => a.distance - b.distance)[0].i].push(t.text);
+            }
+            const count = processSlide?.paired ? 2 : processSlide?.ids?.length;
+            return pictures.map((pic, index) => ({
+                sourceIndex: count ? Math.max(0, Math.min(count - 1, Math.floor(centers[index] / width * count))) : index,
+                processName: (individual ? heads[index] || heading : heading)?.text || '',
+                side: { image: pic.image, video: pic.video, name: pic.name, title: titles[index].join('\n') }
+            }));
+        }
+
+        // 整改只取问题。先读工具写入的列数，再兼容旧模板和另存后没有版式标记的普通 PPT。
+        async function readPPTXRectification(zip, doc, rels, slideSize, first, toolPage, processSlide) {
+            const size = slideSize || { width: SLIDE_W, height: SLIDE_H };
+            const layout = readPPTXLayout(doc);
+            const names = getPPTXNodes(doc, 'cNvPr').map(node => node.getAttribute('name'));
+            const hasPinyin = names.includes('整改工具中拼');
+            if (hasPinyin && !toolPage) await pptComponents.load('pinyin');
+            const texts = collectPPTXTextBoxes(doc, toolPage || hasPinyin, true)
+                .filter(t => t.cy >= 0 && t.cy < size.height * 0.965 && t.cx >= 0 && t.cx <= size.width
+                    && !(t.cy > size.height * 0.9 && /^(?:第\s*)?\d+\s*页?$/.test(t.text))
+                    && !/^(?:图片|问题描述|请添加照片|第?\s*\d+\s*\/\s*\d+\s*页?|www\.[^\s]+)$/i.test(t.text))
+                .sort((a,b) => a.y - b.y || a.x - b.x);
+            const known = Boolean(layout || processSlide);
+            if (!known && texts.some(t => /^(?:目\s*录|contents|结束语|汇报完毕.*|感谢(?:聆听|观看|大家).*|谢谢(?:大家)?[！!。]?|thank\s*you[.! ]*)$/i.test(t.text))) return [];
+            const media = await collectPPTXIssuePictures(zip, doc, rels, size, true, true, true);
+            const pictures = media.pictures.filter(pic => {
+                // 底图有时是叠在照片后方的大图片，不一定铺满页面。保留上层的原问题照片。
+                if (pic.w < size.width * 0.64 || pic.h < size.height * 0.48) return true;
+                return !media.pictures.some(p => p !== pic && p.w * p.h < pic.w * pic.h * 0.74
+                    && p.x + p.w / 2 > pic.x && p.x + p.w / 2 < pic.x + pic.w
+                    && p.y + p.h / 2 > pic.y && p.y + p.h / 2 < pic.y + pic.h);
+            }).sort((a,b) => Math.abs(a.y + a.h/2 - b.y - b.h/2) < Math.max(a.h,b.h)*0.5 ? a.x-b.x : a.y-b.y);
+            if (!layout && !pictures.length) return [];
+            let columns;
+            if (layout) {
+                const frames = getPPTXPanelLayout(layout.count);
+                // 同一栏再叠入图标、贴纸时，优先匹配该栏居中且至少一边贴近照片框的原图。
+                const aligned = frames.flatMap(panel => {
+                    let best, score = Infinity;
+                    for (const pic of pictures) {
+                        const dx = Math.abs((pic.x + pic.w / 2) * SLIDE_W / size.width - panel.x - panel.w/2) / panel.w;
+                        const dy = Math.abs((pic.y + pic.h / 2) * SLIDE_H / size.height - panel.y - panel.h/2) / panel.h;
+                        const scale = Math.max(pic.w * SLIDE_W / size.width / panel.w, pic.h * SLIDE_H / size.height / panel.h);
+                        if (dx > 0.45 || dy > 0.48 || scale < 0.35 || scale > 1.36) continue;
+                        const error = dx + dy + Math.abs(scale - 1);
+                        if (error < score) { best = pic; score = error; }
+                    }
+                    return best ? [best] : [];
+                });
+                const body = texts.filter(t => t.cy < size.height * 0.175 || (layout.count === 1
+                    ? t.cx > size.width * 0.59 : t.cy > size.height * 0.67));
+                const row = getPPTXMarkedRow(aligned, body, size, layout);
+                if (row) columns = ['left', 'right', 'third'].flatMap((key, sourceIndex) => {
+                    const side = row[key];
+                    if (!side || (!side.image && !side.video && (!side.title || layout.descMerged))) return [];
+                    return [{ sourceIndex, processName: row.processName, side }];
+                });
+            }
+            if (!columns) {
+                columns = rectificationColumns(pictures, texts, size, processSlide);
+                if (!known) {
+                    const notes = /^(?:汇报人|报告人|汇报单位|检查日期|汇报日期|报告日期|日期)[：:]|^(?:20\d{2}[-./年])?\d{1,2}[-./月]\d{1,2}日?/;
+                    const cover = /(?:工作汇报|汇报材料|情况汇报|报告|工作总结|问题汇总|检查汇总|整改汇总|周报|月报|封面)(?:[\s（(._\-0-9年月日)）]*)$/;
+                    const isCover = texts.some(t => cover.test(t.text) || notes.test(t.text)) ||
+                        getPPTXNodes(doc, 'ph').some(ph => ph.getAttribute('type') === 'ctrTitle') || media.hasCoverArtwork;
+                    const hasCaptions = columns.some(c => c.side.title && !notes.test(c.side.title) && !cover.test(c.side.title));
+                    if (isCover && !hasCaptions && (first || media.hasCoverArtwork)) return [];
+                }
+            }
+            const beforeAfter = columns.length === 2 && (names.includes('工序整改前照片')
+                || /^(?:已整改|整改完成|已完成整改|整改后(?:照片|情况)?)(?:[：:，,。！!]|$)/.test(columns[1].side.title)
+                || (texts.some(t => /^整改前/.test(t.text)) && texts.some(t => /^整改后/.test(t.text))));
+            const paired = processSlide?.paired ?? layout?.paired ?? beforeAfter;
+            return columns.filter(c => !paired || c.sourceIndex === 0).map(c => ({
+                sourceIndex: c.sourceIndex, processName: c.processName, left: c.side,
+                right: paired ? columns.find(item => item.sourceIndex === 1)?.side || null : null,
+                layout: 2, paired, descMerged: false
+            }));
+        }
+
         // 从单页中按图片X坐标拆成多个问题页
-        async function extractItemsFromPPTXSlide(zip, slidePath, slideSize, isFirstSlide = false, toolReport = false, mode = 'rectify') {
+        async function extractItemsFromPPTXSlide(zip, slidePath, slideSize, isFirstSlide = false, toolReport = false, mode = 'rectify', processSlide = null) {
             const slideFile = zip.file(slidePath);
             if (!slideFile) throw new Error(`缺少原PPT页面：${slidePath}`);
 
@@ -1760,16 +1921,19 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             const rels = relsFile ? parsePPTXRels(await relsFile.async('text'), slideDir, ids) : {};
             checkPPTXRelationshipRefs(slideDoc, ids, slidePath);
             const toolPage = toolReport && !Object.values(rels).some(path => path.startsWith('ppt/imported/'));
+            if (mode !== 'edit') {
+                const rows = await readPPTXRectification(zip, slideDoc, rels, slideSize, isFirstSlide, toolPage, processSlide);
+                return { rows, items: rows.map(row => ({ ...row.left, processName: row.processName })), shouldPreserve: false };
+            }
             const texts = collectPPTXTextBoxes(slideDoc, toolPage);
             // 表格页沿用原版式。图表、SmartArt 或嵌入对象与现场照片混排时，两者都保留。
             if (getPPTXNodes(slideDoc, 'tbl').length) return { items: [], shouldPreserve: true };
             const hasNativeObject = ['graphicFrame', 'oleObj', 'contentPart', 'ink']
                 .some(tag => getPPTXNodes(slideDoc, tag).length);
-            const editing = mode === 'edit';
-            if (editing && (hasNativeObject || getPPTXNodes(slideDoc, 'grpSp').length
-                || await hasPPTXSpeakerNotes(zip, rels))) return { items: [], shouldPreserve: true };
+            if (hasNativeObject || getPPTXNodes(slideDoc, 'grpSp').length
+                || await hasPPTXSpeakerNotes(zip, rels)) return { items: [], shouldPreserve: true };
             const { pictures, removedArtwork, hasCoverArtwork, hasOriginalMedia, hasFullPageImage } =
-                await collectPPTXIssuePictures(zip, slideDoc, rels, slideSize, true, editing);
+                await collectPPTXIssuePictures(zip, slideDoc, rels, slideSize, true, true);
 
             // 新版页眉中的版式标记只保存排版参数。按实际图片和文本框读取内容，允许在 PPT 里改字。
             const layout = readPPTXLayout(slideDoc);
@@ -1780,7 +1944,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 if (!row || complex) return { items: [], shouldPreserve: true };
                 const items = [row.left, row.right, row.third].flatMap(side => side?.image
                     ? [{ image: side.image, title: side.title, processName: row.processName }] : []);
-                return { items, rows: [row], shouldPreserve: !editing && !items.length };
+                return { items, rows: [row], shouldPreserve: false };
             }
 
             // 提取顶部工序文字（位于所有图片上方的文本）
@@ -1803,13 +1967,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 const text = directTexts[index] || singleText || sharedText;
                 return [{ image: pic.image, title: text?.text || '', processName }];
             });
-            const keepOriginal = hasNativeObject || hasOriginalMedia;
-            if (!editing && (items.length || keepOriginal)) return { items, shouldPreserve: keepOriginal };
-            if (editing && (keepOriginal || hasFullPageImage && pictures.length)) return { items: [], shouldPreserve: true };
-
-            const hasBusinessDrawing = ['cxnSp', 'audioFile', 'videoFile'].some(tag => getPPTXNodes(slideDoc, tag).length)
-                || getPPTXNodes(slideDoc, 'sp').some(shape => !isPPTXTemplateOrTextShape(shape, slideSize));
-            if (hasBusinessDrawing && !editing) return { items, shouldPreserve: true };
+            if (hasOriginalMedia || hasFullPageImage && pictures.length) return { items: [], shouldPreserve: true };
             const coverNotes = /^(?:汇报人|报告人|汇报单位|汇报日期|报告日期|日期)[：:]|^(?:20\d{2}[-./年])?\d{1,2}[-./月]\d{1,2}日?(?:\s.*)?$/;
             const mainTexts = texts.filter(({ text }) => !coverNotes.test(text));
             const hasCoverTitle = mainTexts.length === 1 && mainTexts[0].text.length <= 60
@@ -1820,7 +1978,6 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             if (hasFullPageImage) return { items: [], shouldPreserve: true };
             const onlyPlaceholders = texts.every(({ text }) =>
                 /^(?:图片|整改前(?:照片)?|整改后(?:照片)?|已整改|结束语|Thank you|结|汇报完毕[，,]?谢谢大家[。！!]?)$/.test(text));
-            if (!editing) return { items, shouldPreserve: texts.length > 0 && !(removedArtwork && onlyPlaceholders) };
             if (!pictures.length && removedArtwork && onlyPlaceholders
                 && !texts.some(t => t.text === '已整改')) return { items: [], shouldPreserve: false };
             const row = getPPTXEditRow(pictures, texts, slideSize, toolPage);
@@ -1985,10 +2142,12 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         }
 
         // 拆解问题和提取文字使用同一批现场照片，先剔除品牌图再配对左右描述。
-        async function collectPPTXIssuePictures(zip, slideDoc, rels, slideSize, includeImages, editMedia = false) {
+        async function collectPPTXIssuePictures(zip, slideDoc, rels, slideSize, includeImages, editMedia = false, rectify = false) {
             const pictures = [];
             let removedArtwork = false, hasCoverArtwork = false, hasOriginalMedia = false, hasFullPageImage = false;
             for (const pic of getPPTXNodes(slideDoc, 'pic')) {
+                const box = rectify ? rectificationBox(pic) : parsePPTXXfrm(pic);
+                if (rectify && (!isPPTXBoxOnSlide(box, slideSize) || isRectificationDecoration(pic, box, slideSize))) continue;
                 if (['videoFile', 'audioFile', 'media'].some(tag => getPPTXNodes(pic, tag).length)) {
                     if (editMedia) {
                         const videoFile = getPPTXFirstNode(pic, 'videoFile');
@@ -1996,7 +2155,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         const ext = path?.split('.').pop()?.toLowerCase();
                         const mime = { mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm', avi: 'video/x-msvideo', wmv: 'video/x-ms-wmv' }[ext];
                         if (videoFile && mime && zip.file(path)) {
-                            pictures.push({ ...parsePPTXXfrm(pic), video: new Blob([await zip.file(path).async('uint8array')], { type: mime }), name: path.split('/').pop() });
+                            pictures.push({ ...box, video: new Blob([await zip.file(path).async('uint8array')], { type: mime }), name: path.split('/').pop() });
                             continue;
                         }
                     }
@@ -2006,9 +2165,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 const mediaPath = rels[getPPTXRelationshipId(getPPTXFirstNode(pic, 'blip'))];
                 const mediaFile = mediaPath && zip.file(mediaPath);
                 const mime = mediaPath && getPPTXImageMime(mediaPath);
-                const box = parsePPTXXfrm(pic);
                 if (includeImages && mediaPath && !mediaFile) throw new Error(`缺少原PPT图片：${mediaPath}`);
-                if (!isPPTXBoxOnSlide(box, slideSize) || (box.w < 1 && box.h < 1)) continue;
+                if (!rectify && (!isPPTXBoxOnSlide(box, slideSize) || (box.w < 1 && box.h < 1))) continue;
                 if (!mediaFile || !mime) {
                     hasOriginalMedia = true;
                     continue;
@@ -2204,7 +2362,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             return text;
         }
 
-        function collectPPTXTextBoxes(slideDoc, toolReport = false) {
+        function collectPPTXTextBoxes(slideDoc, toolReport = false, rectify = false) {
             return getPPTXNodes(slideDoc, 'sp')
                 .map(shape => {
                     const txBody = getPPTXFirstNode(shape, 'txBody');
@@ -2213,7 +2371,9 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     const role = getPPTXFirstNode(shape, 'cNvPr')?.getAttribute('name');
                     if ((role === '嘉新说明标题' && text === '问题描述') || (role === '嘉新图片占位' && text === '图片')) return null;
                     if (!text || /^www\.texhong\.com$/i.test(text)) return null;
-                    const box = parsePPTXXfrm(shape);
+                    if (rectify && (['dt', 'ftr', 'sldNum', 'hdr'].includes(getPPTXFirstNode(shape, 'ph')?.getAttribute('type'))
+                        || ['1', 'true'].includes(getPPTXFirstNode(shape, 'cNvPr')?.getAttribute('hidden')))) return null;
+                    const box = rectify ? rectificationBox(shape) : parsePPTXXfrm(shape);
                     return {
                         ...box,
                         cx: box.x + box.w / 2,
@@ -3035,8 +3195,8 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     </div>
                     
                     <div class="mb-3">
-                        <div class="flex w-full md:w-96">
-                            <input id="process-${issueId}" placeholder="可直接输入工序或分厂" autocomplete="off" class="min-w-0 flex-1 px-2 py-2 text-sm border border-gray-200 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                        <div class="issue-subtitle flex w-full md:w-96">
+                            <input id="process-${issueId}" placeholder="小标题（工序或分厂）" aria-label="小标题（工序或分厂）" title="新建报告默认用首个小标题作为文件名前缀" autocomplete="off" class="min-w-0 flex-1 px-2 py-2 text-sm border border-gray-200 rounded-l-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
                             <details id="process-menu-${issueId}" class="original-edit relative">
                                 <summary id="process-picker-${issueId}" aria-label="选择工序或分厂" class="h-full w-16 px-1 py-2 text-sm border border-l-0 border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white cursor-pointer select-none">选择</summary>
                                 <div class="absolute right-0 z-50 mt-1 w-36 max-h-80 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
@@ -3096,7 +3256,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                                     <button type="button" onclick="selectIssueProcess(${issueId}, '安全检查')" class="block w-full px-3 py-2 text-left text-sm hover:bg-blue-50">安全检查</button>
                                 </div>
                             </details>
-                            <button type="button" onclick="fillProcessTitleDown(${issueId})" class="original-edit shrink-0 whitespace-nowrap px-2 py-2 text-xs border border-l-0 border-green-200 rounded-r-lg bg-green-50 text-green-700 hover:bg-green-100">向下填充该标题</button>
+                            <button type="button" onclick="fillProcessTitleDown(${issueId})" aria-label="向下填充该标题" title="向下填充该标题" class="original-edit shrink-0 whitespace-nowrap px-2 py-2 text-xs border border-l-0 border-green-200 rounded-r-lg bg-green-50 text-green-700 hover:bg-green-100">向下填充<span>该标题</span></button>
                         </div>
                     </div>
                     
@@ -3116,15 +3276,17 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                                 <div id="${type}-preview-${issueId}" class="hidden single-preview">
                                     <img id="${type}-img-${issueId}" class="image-preview" onclick="openPhotoViewer(event, ${issueId}, '${type}')" title="点击查看完整照片">
                                     <video id="${type}-video-${issueId}" class="image-preview hidden" controls muted playsinline></video>
-                                    <div class="preview-actions">
-                                        <p class="preview-status text-xs text-slate-600 font-semibold">已上传</p>
-                                        <button type="button" id="${type}-markup-${issueId}" onclick="openPhotoMarkup(event, ${issueId}, '${type}')" class="hidden px-2 py-1 text-xs rounded border border-blue-200 bg-white text-blue-600 hover:bg-blue-50">编辑</button>
-                                        <button type="button" onclick="clearSingleImage(event, ${issueId}, '${type}')" class="px-2 py-1 text-xs rounded border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">清除</button>
-                                    </div>
+                                    <button type="button" class="photo-zoom" aria-label="放大第 ${index+1} 张照片" onclick="openPhotoViewer(event, ${issueId}, '${type}')">
+                                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>
+                                    </button>
                                 </div>
                             </div>
+                            <div class="preview-actions">
+                                <button type="button" id="${type}-markup-${issueId}" onclick="openPhotoMarkup(event, ${issueId}, '${type}')" class="hidden">编辑</button>
+                                <button type="button" class="clear-image" onclick="clearSingleImage(event, ${issueId}, '${type}')">清除</button>
+                            </div>
                             <div class="issue-desc-row mt-2">
-                                <textarea id="${type}Desc-${issueId}" placeholder="问题 ${index+1} 描述" aria-label="问题 ${index+1} 描述" class="issue-desc-input px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+                                <textarea id="${type}Desc-${issueId}" placeholder="问题描述" aria-label="第 ${index+1} 张图的说明" class="issue-desc-input px-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
                                 <button type="button" id="${type}Desc-merge-${issueId}" class="desc-merge-button" aria-label="合并左右描述" aria-pressed="false" title="点击后左右描述同步" onclick="mergeIssueDescriptions(${issueId}, '${type}')">合并</button>
                             </div>
                         </div>`).join('')}
@@ -3140,17 +3302,17 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 issue.dataset.importSourceName = importSourceName;
                 const process = document.getElementById(`process-${issueId}`);
                 process.readOnly = true;
-                process.placeholder = '原报告未填写工序';
-                process.setAttribute('aria-label', '原报告工序（只读）');
+                process.removeAttribute('title');
+                process.placeholder = '原报告未填写小标题';
+                process.setAttribute('aria-label', '原报告小标题（只读）');
                 const description = document.getElementById(`leftDesc-${issueId}`);
                 description.readOnly = true;
                 description.placeholder = '原报告未填写问题描述';
                 description.setAttribute('aria-label', '原问题描述（只读）');
-                issue.querySelectorAll('.original-edit, .desc-merge-button, .drop-zone-left .preview-actions button').forEach(control => control.remove());
+                issue.querySelectorAll('.original-edit, .desc-merge-button, .drop-zone-left + .preview-actions').forEach(control => control.remove());
                 document.getElementById(`left-file-${issueId}`).disabled = true;
                 document.getElementById(`left-img-${issueId}`).draggable = false;
                 document.getElementById(`left-prompt-${issueId}`).textContent = '原问题照片';
-                issue.querySelector('.drop-zone-left .preview-status').textContent = '原问题照片（只读）';
                 document.getElementById(`rightDesc-${issueId}`).setAttribute('aria-label', '整改后说明');
                 document.getElementById(`rightDesc-${issueId}`).placeholder = '整改后说明';
                 const rightPrompt = document.getElementById(`right-prompt-${issueId}`);
@@ -3261,7 +3423,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                     zone.addEventListener('dragover', event => event.preventDefault());
                     zone.addEventListener('drop', event => event.preventDefault());
                     zone.addEventListener('keydown', event => {
-                        if (event.key === 'Enter' || event.key === ' ') openPhotoViewer(event, issueId, type);
+                        if (event.target === zone && (event.key === 'Enter' || event.key === ' ')) openPhotoViewer(event, issueId, type);
                     });
                     return;
                 }
@@ -3514,7 +3676,9 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
             document.getElementById(`${type}-img-${issueId}`)?.classList.remove('hidden');
             document.getElementById(`${type}-preview-${issueId}`).classList.add('hidden');
             document.getElementById(`${type}-prompt-${issueId}`).classList.remove('hidden');
-            document.getElementById(`${type}-zone-${issueId}`).classList.remove('uploaded');
+            const zone = document.getElementById(`${type}-zone-${issueId}`);
+            zone.classList.remove('uploaded');
+            if (zone.closest('.jx-current')) window.pptMobileView?.close();
             refreshBatchImagesFromIssues();
         }
 
@@ -4788,6 +4952,10 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                 const modal = document.getElementById('file-name-modal');
                 const panel = document.getElementById('file-name-panel');
                 const input = document.getElementById('ppt-file-name');
+                const namedFromSource = importedPPTX?.file || document.querySelector('#issues-container > [data-import-source-name], #issues-container > [data-edit-source-name]');
+                document.getElementById('ppt-name-help').textContent = namedFromSource
+                    ? '默认沿用原报告名称并加上日期，可自行修改。'
+                    : '默认使用首个填写的小标题和生成日期，可自行修改。';
                 input.defaultValue = defaultName;
                 input.value = defaultName;
                 document.getElementById('ppt-image-fit-mode').value = 'contain';

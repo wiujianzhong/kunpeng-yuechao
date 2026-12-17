@@ -174,7 +174,10 @@ async function importPPTXFile(file, mode = 'rectify') {
         setMediaProgress('正在导入新报告…');
         await replacePPTXWorkspace(prepared, mode, file.name);
         const pages = prepared.source?.preservedSlides.length || 0;
-        alert(`导入完成，共 ${prepared.rows.length} 页可填写内容${pages ? `，另保留 ${pages} 页原始内容` : ''}。`);
+        const count = mode === 'rectify' && window.getIssueTypes
+            ? `${prepared.rows.length} 个问题，每个问题单独一页`
+            : `${prepared.rows.length} 页可填写内容`;
+        alert(`导入完成，共 ${count}${pages ? `，另保留 ${pages} 页原始内容` : ''}。`);
     } catch (error) {
         console.warn('导入失败', error);
         let message = getErrorMessage(error);

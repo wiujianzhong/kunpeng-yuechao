@@ -113,6 +113,24 @@
                     processSlide: { ids, paired: false, preserved: true } });
                 continue;
             }
+            // 嘉新按检查页原位置对应分发编号，不能用过滤后的数组下标替代缺失的照片。
+            if (mode === 'rectify' && typeof readPPTXRectification === 'function') {
+                const result = await extractItemsFromPPTXSlide(zip, paths[i], slideSize, i === 0, toolReport, 'process-rectify', meta.slides[i]);
+                const parts = result.rows || [];
+                const byPosition = new Map(parts.map(row => [row.sourceIndex, row]));
+                if (byPosition.size !== parts.length || parts.length > ids.length) {
+                    throw new Error('第 ' + (i + 1) + ' 页的照片与分发编号不一致，请核对原工序报告。');
+                }
+                for (const [index, id] of ids.entries()) {
+                    const row = byPosition.get(index);
+                    if (!row?.left?.image && !row?.left?.video) {
+                        throw new Error('第 ' + (i + 1) + ' 页缺少第 ' + (index + 1) + ' 张问题照片，请恢复原图后再导入整改。');
+                    }
+                    rows.push({ processName: row.processName, left: row.left, right: paired ? row.right : null,
+                        layout: 2, descMerged: false, processSlide: { ids: [id], paired: true } });
+                }
+                continue;
+            }
             const result = await extractItemsFromPPTXSlide(zip, paths[i], slideSize, false, toolReport, 'edit');
             const row = result.rows?.[0];
             if (!row || result.shouldPreserve || result.rows.length !== 1) {

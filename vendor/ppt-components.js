@@ -3,11 +3,11 @@ const pptComponents = (() => {
     const sources = {
         zip:     ['./vendor/jszip.min.js', 'JSZip', 'PPT 解析'],
         export:  ['./vendor/pptxgen.bundle.js?v=3.12.0-r9.1', 'PptxGenJS', 'PPT 生成'],
-        processMeta: ['./vendor/ppt-process-meta.js?v=' + (jiaxin13 ? '13' : '11'), 'pptProcessMeta', '工序标记'],
-        processCodec: ['./vendor/ppt-process-codec.js?v=' + (jiaxin13 ? '13' : '12.1'), 'pptProcessCodec', '工序文件'],
+        processMeta: ['./vendor/ppt-process-meta.js?v=' + (jiaxin13 ? '13.1' : '11'), 'pptProcessMeta', '工序标记'],
+        processCodec: ['./vendor/ppt-process-codec.js?v=' + (jiaxin13 ? '13.1' : '12.1'), 'pptProcessCodec', '工序文件'],
         processPreview: ['./vendor/ppt-slide-preview.js?v=12', 'pptSlidePreview', 'PPT 原页预览'],
-        guide: ['./vendor/ppt-guide.js?v=' + (jiaxin13 ? '13' : '12'), 'pptGuide', '使用图解'],
-        processUI: ['./vendor/ppt-process-ui.js?v=' + (jiaxin13 ? '13' : '12.1'), 'pptProcessUI', '工序工具箱'],
+        guide: ['./vendor/ppt-guide.js?v=' + (jiaxin13 ? '13.1' : '12'), 'pptGuide', '使用图解'],
+        processUI: ['./vendor/ppt-process-ui.js?v=' + (jiaxin13 ? '13.1' : '12.1'), 'pptProcessUI', '工序工具箱'],
         pinyin:  ['./vendor/pinyin-pro.js?v=3.18.6', 'pinyinPro', '拼音']
     };
     const pending = new Map();

@@ -32,12 +32,12 @@
             view.url = URL.createObjectURL(blob);
             image.srcset = view.url;
         } catch (_) {
-            // 加载失败时仍显示缩略图，用户可用“看原图”重新读取。
+            // 加载失败时仍显示缩略图，点右上角可以重新读取原图。
             if (active === view && view.source === source) view.source = null;
         }
     }
 
-    function expand(issue, type, fromInput = false) {
+    function expand(issue, type) {
         const id = issue.id.slice(6);
         const types = getIssueTypes(id);
         if (!types.includes(type)) return;
@@ -53,13 +53,9 @@
         issue.querySelector('.jx-next').disabled = index === types.length - 1;
         setPasteTarget(id, type);
         loadDetail(active);
-        if (!fromInput) {
-            const grid = issue.querySelector('.issue-media-grid');
-            const rect = grid.getBoundingClientRect();
-            if (rect.top < 0 || rect.bottom + 60 > window.innerHeight) {
-                grid.scrollIntoView({ block: 'start' });
-            }
-        }
+        const grid = issue.querySelector('.issue-media-grid');
+        const rect = grid.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom + 60 > window.innerHeight) grid.scrollIntoView({ block: 'start' });
     }
 
     function open(event, issueId, type) {
@@ -74,26 +70,17 @@
 
     function init(issue, grid, id) {
         const nav = document.createElement('div');
-        nav.className = 'jx-photo-controls';
+        nav.className = 'jx-photo-pager';
         nav.innerHTML = `
-            <div class="jx-view-pick">
-                <span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="3.5" width="17" height="13" rx="2"/><path d="M10 4v12"/></svg>整页</span>
-                <button type="button" class="jx-large"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>大图</button>
-            </div>
-            <div class="jx-photo-pager">
                 <button type="button" class="jx-previous">上一张</button>
                 <button type="button" class="jx-next">下一张</button>
-                <button type="button" class="jx-done">完成</button>
-            </div>`;
+                <button type="button" class="jx-done">完成</button>`;
         grid.after(nav);
         nav.addEventListener('click', event => {
             const button = event.target.closest('button');
             if (!button || button.disabled) return;
             const types = getIssueTypes(id);
-            if (button.classList.contains('jx-large')) {
-                const first = types.find(t => byId(`${t}-zone-${id}`).classList.contains('uploaded'));
-                expand(issue, first || types[0]);
-            } else if (button.classList.contains('jx-done')) {
+            if (button.classList.contains('jx-done')) {
                 close();
                 grid.scrollIntoView({ block: 'nearest' });
             } else if (active?.issue === issue) {
@@ -102,28 +89,8 @@
             }
         });
 
-        grid.querySelectorAll('.media-slot').forEach((slot, index) => {
-            const zone = slot.querySelector('.media-drop-area');
-            const type = zone.dataset.imageType;
-            const input = slot.querySelector('textarea');
-            const label = document.createElement('label');
-            label.className = 'jx-photo-label';
-            label.htmlFor = input.id;
-            label.textContent = '问题 ' + (index + 1);
-            input.closest('.issue-desc-row').before(label);
-            input.addEventListener('focus', () => {
-                if (!phone.matches) return;
-                expand(issue, type, true);
-                requestAnimationFrame(() => {
-                    if (document.activeElement === input) input.scrollIntoView({ block: 'nearest' });
-                });
-            });
-            const view = document.createElement('button');
-            view.type = 'button';
-            view.className = 'jx-original';
-            view.textContent = '看原图';
-            view.onclick = event => openPhotoViewer(event, id, type, true);
-            slot.querySelector('.preview-actions').prepend(view);
+        grid.querySelectorAll('.media-slot').forEach(slot => {
+            const type = slot.querySelector('.media-drop-area').dataset.imageType;
             const play = document.createElement('button');
             play.type = 'button';
             play.className = 'jx-play';
@@ -147,9 +114,14 @@
         if (!issue.classList.contains('jx-mobile')) init(issue, grid, issueId);
         const paired = issue.dataset.importSourceName || issue.dataset.paired === 'true' || issue.processSlide?.paired;
         if (paired && !issue.classList.contains('jx-paired')) {
-            const labels = grid.querySelectorAll('.jx-photo-label');
-            labels[0].textContent = issue.dataset.importSourceName ? '整改前（只读）' : '整改前';
-            labels[1].textContent = '整改后';
+            ['left','right'].forEach((type,index) => {
+                const input = byId(type+'Desc-'+issueId);
+                const label = document.createElement('label');
+                label.className = 'jx-pair-label';
+                label.htmlFor = input.id;
+                label.textContent = index ? '整改后' : (issue.dataset.importSourceName ? '整改前（只读）' : '整改前');
+                grid.children[index].prepend(label);
+            });
             issue.classList.add('jx-paired');
         }
         for (const video of grid.querySelectorAll('video')) {

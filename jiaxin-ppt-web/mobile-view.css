@@ -1,4 +1,18 @@
-.jx-photo-label, .jx-photo-controls, .jx-original, .jx-play { display: none; }
+.jx-photo-pager, .jx-play { display: none; }
+
+/* 空白栏和只读栏没有操作按钮，同行的说明框仍与相邻照片对齐。 */
+@supports (grid-template-rows: subgrid) {
+    #issues-container .issue-media-grid { row-gap: 0; }
+    .issue-media-grid .media-slot:not([hidden]) {
+        display: grid;
+        grid-row: span 4;
+        grid-template-rows: subgrid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .media-slot .media-drop-area { grid-row: 2; }
+    .media-slot .preview-actions { grid-row: 3; }
+    .media-slot .issue-desc-row { grid-row: 4; }
+}
 
 @media (max-width: 767px), (pointer: coarse) and (max-width: 1024px) {
     /* 留足两栏的实际照片宽度，内容超长时也不撑宽整页。 */
@@ -21,14 +35,14 @@
     #issues-container .jx-mobile .issue-media-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        column-gap: 8px;
         scroll-margin-block: 12px 70px;
     }
     #issues-container .jx-mobile[data-layout="3"] .issue-media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #issues-container .jx-mobile[data-layout="1"] .issue-media-grid,
     #issues-container .jx-mobile.jx-enlarged .issue-media-grid { grid-template-columns: minmax(0, 1fr); }
     .jx-mobile .media-slot { min-width: 0; }
-    .jx-mobile .media-slot[hidden], .jx-enlarged .media-slot:not(.jx-current) { display: none; }
+    .jx-mobile .media-slot[hidden], .jx-enlarged .issue-media-grid .media-slot:not(.jx-current) { display: none; }
     .jx-mobile .media-drop-area {
         min-height: 58px;
         padding: 4px;
@@ -41,29 +55,24 @@
     .jx-mobile .media-drop-area:not(.uploaded) p { font-size: 13px; line-height: 1.25; }
     .jx-mobile .media-drop-area:not(.uploaded) svg { width: 22px; height: 22px; }
     .jx-mobile:not(.jx-enlarged) .media-drop-area:not(.uploaded) p + p:not(.mobile-upload-note),
-    .jx-mobile:not(.jx-enlarged) .preview-actions,
     .jx-mobile:not(.jx-enlarged) .desc-merge-button { display: none; }
-    .jx-mobile:not(.jx-enlarged) .media-slot:not(.jx-video) .uploaded::after {
-        content: "";
-        position: absolute;
-        pointer-events: none;
-        inset: 5px 5px auto auto;
-        width: 23px;
-        height: 23px;
-        border-radius: 6px;
-        background: rgba(15, 30, 44, .67) center/15px no-repeat
-            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' viewBox='0 0 20 20'%3E%3Cpath d='M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5'/%3E%3C/svg%3E");
-    }
-    .jx-mobile .jx-photo-label {
+    .jx-mobile .preview-actions { gap: 4px; padding-top: 5px; }
+    .jx-mobile .preview-actions button { min-height: 34px; font-size: 13px; }
+    .jx-mobile .issue-desc-row { margin-top: 6px; }
+    .jx-mobile .issue-subtitle input { font-size: 16px; }
+    .jx-mobile .issue-subtitle input::placeholder { font-size: 14px; }
+    .jx-mobile .issue-subtitle button[onclick^="fillProcessTitleDown"] span { display:none; }
+    .jx-mobile .issue-subtitle summary { width: 56px; }
+    .jx-mobile .issue-subtitle button[onclick^="fillProcessTitleDown"] { min-height: 40px; }
+    .jx-mobile .jx-pair-label {
         display: block;
-        margin: 7px 0 4px;
+        margin-bottom: 5px;
         font-size: 13px;
+        line-height: 1.5;
         font-weight: 600;
         text-align: center;
-        overflow-wrap: anywhere;
         color: #475569;
     }
-    .jx-mobile .issue-desc-row { margin-top: 0; }
     .jx-mobile .issue-desc-input {
         box-sizing: border-box;
         width: 100%;
@@ -85,53 +94,21 @@
         background: #24394a;
     }
 
-    /* 大图用原有编辑框，原图、标注、清除移到照片外，避免挡住细节。 */
-    .jx-enlarged .jx-photo-label { text-align: left; }
+    /* 只有主动放大后才显示逐张切换；普通输入始终留在当前栏。 */
     .jx-enlarged .media-drop-area.uploaded { display: block; padding: 0; aspect-ratio: auto; }
     .jx-enlarged .single-preview { position: static; }
     .jx-enlarged .single-preview .image-preview { height: auto; max-height: 48vh; aspect-ratio: auto; }
-    .jx-enlarged .preview-actions { position: static; background: white; padding: 6px 0 0; gap: 6px; }
-    .jx-enlarged .preview-status { display: none; }
-    .jx-enlarged .media-slot:not(.jx-video) .jx-original { display: block; }
-    .jx-enlarged .preview-actions button {
-        flex: 1;
-        min-height: 44px;
-        padding: 5px;
-        border-radius: 8px;
-        border: 1px solid #dbe6f0;
-        color: #28589f;
-        font-size: 14px;
-        font-weight: 550;
-        background: #f8fafc;
-    }
-    .jx-enlarged .preview-actions button:last-child:not(.jx-original) { color: #b14230; }
     .jx-enlarged .desc-merge-button { font-size: 14px; }
-    .jx-mobile .jx-photo-controls { display: block; margin-top: 10px; }
-    .jx-mobile .jx-view-pick, .jx-enlarged .jx-photo-pager {
-        display: flex;
-        gap: 6px;
-        padding: 3px;
-        background: #f1f5f9;
-        border-radius: 10px;
-    }
-    .jx-mobile .jx-photo-pager, .jx-mobile.jx-enlarged .jx-view-pick { display: none; }
-    .jx-mobile.jx-enlarged .jx-photo-pager { display: flex; padding: 0; background: white; }
-    .jx-mobile .jx-photo-controls :is(button, span) {
-        display: flex;
+    .jx-mobile.jx-enlarged .jx-photo-pager { display: flex; gap: 6px; margin-top: 10px; }
+    .jx-mobile .jx-photo-pager button {
         flex: 1;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
         padding: 4px;
         min-height: 44px;
         border-radius: 8px;
         font-size: 14px;
         font-weight: 600;
-        color: #4d6077;
         overflow-wrap: anywhere;
     }
-    .jx-mobile .jx-view-pick span { color: #1d5fc8; background: white; box-shadow: 0 1px 4px #15304122; }
-    .jx-mobile .jx-view-pick svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.6; fill: none; }
     .jx-mobile .jx-photo-pager button { color: #1759c7; background: #eef5ff; }
     .jx-mobile .jx-photo-pager button:disabled { opacity: .48; }
     .jx-mobile .jx-photo-pager .jx-done { color: white; background: #2563eb; }
