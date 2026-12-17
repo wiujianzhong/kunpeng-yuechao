@@ -363,6 +363,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 #clear-work:focus-visible { outline: 3px solid #a64d32; outline-offset: 2px; }
 #tool-more footer { margin: 5px 6px 0; padding: 8px 6px; border-top: 1px solid #e4ece6; color: #58695e; font-size: 12px; }
 #app-build { display: block; }
+#tool-more #check-ppt-update[hidden] { display: none; }
 @media (max-width: 540px) {
     #workspace-header { margin-bottom: 12px; }
     .workspace-brand img { width: 39px; }
@@ -495,8 +496,9 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
                         <button type="button" id="language-toggle" data-language-toggle>切换为拼音</button>
                         <a href="./jiaxin-ppt-web/terms.html">源码与支持</a>
                         <a href="./jiaxin-ppt-web/privacy.html">隐私说明</a>
+                        <button type="button" id="check-ppt-update" hidden>检查更新</button>
                         <button type="button" id="download-diagnostics" onclick="downloadRuntimeTrace()">下载闪退排查记录</button>
-                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.17 R13.1</span></footer>
+                        <footer>小伍工作室提供技术支持<span id="app-build">2026.12.17 R13.2</span></footer>
                     </div>
                 </details>
             </nav>
@@ -719,7 +721,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
 
         // 仅记录步骤与图片规格，保留重开前的最后阶段；不记录照片、文件名或业务文字。
         const RUNTIME_TRACE_KEY = 'jx_ppt_runtime_trace';
-        const RUNTIME_BUILD = '2026.12.17 R13.1';
+        const RUNTIME_BUILD = '2026.12.17 R13.2';
         let runtimeTrace = [];
         try {
             const previous = JSON.parse(localStorage.getItem(RUNTIME_TRACE_KEY) || '[]');
@@ -5368,7 +5370,7 @@ html[lang="zh-Latn"] .title-tool-name::before { content: ' '; }
         window.addEventListener('appinstalled', hideInstalledEntries);
     })();
   </script>
-  <script async src="./vendor/ppt-offline.js?v=10.3" data-app="jiaxin"></script>
+  <script async src="./vendor/ppt-offline.js?v=13.2" data-app="jiaxin"></script>
   <script async src="https://xiaowustudio.cn/assets/analytics.js?v=20260710"></script>
 </body>
 </html>

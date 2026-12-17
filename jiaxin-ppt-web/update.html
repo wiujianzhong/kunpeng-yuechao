@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>更新嘉新 PPT</title>
+    <style>
+        body { margin:0; background:#f1f5f9; color:#19392c; font-family:system-ui,sans-serif; }
+        main { margin:12vh auto; width:min(84%,24rem); line-height:1.6; }
+        img { width:52px; height:auto; border-radius:10px; }
+        h1 { font-size:23px; margin:12px 0; }
+        p { color:#415867; }
+        button { border:0; border-radius:9px; font:inherit; padding:10px 24px; background:#17683e; color:white; }
+        button:disabled { opacity:.6; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="./brand.jpg" alt="">
+        <h1>更新嘉新 PPT</h1>
+        <p id="ppt-offline-status" role="status">正在检查最新版本…</p>
+        <p>更新只更换工具文件，保留本机的照片和草稿。</p>
+        <button type="button" id="check-ppt-update" onclick="location.reload()">重试</button>
+    </main>
+    <script src="../vendor/ppt-offline.js?v=13.2" data-app="jiaxin" data-repair></script>
+</body>
+</html>
