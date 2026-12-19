@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142e2c">
-<meta name="application-version" content="R07">
+<meta name="application-version" content="R08">
 <meta name="description" content="走进奎屯雅新纺织有限公司雅新园，体验厂区三维漫游，查看厂房、庭院与生活区高清图。">
 <meta name="referrer" content="no-referrer">
-<title>雅新园 · 三维漫游 | 奎屯雅新纺织有限公司</title>\n<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="./park/site.bin?v=69a9a7a05264f">
-<link rel="icon" type="image/png" href="./park/caresun.png?v=69a9a7a05264f">
-<link rel="preload" href="./park/welcome.webp?v=69a9a7a05264f" as="image">
+<title>雅新园 · 三维漫游 | 奎屯雅新纺织有限公司</title>\n<link rel="preload" as="fetch" crossorigin="anonymous" fetchpriority="high" href="./park/site.bin?v=c3182d115030a">
+<link rel="icon" type="image/png" href="./park/caresun.png?v=c3182d115030a">
+<link rel="preload" href="./park/welcome.webp?v=c3182d115030a" as="image">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--mint:#c9ef91;--pine:#163e2e;--edge:clamp(24px,3.45vw,66px);--line:rgba(255,255,255,.23);--ui:rgba(13,31,31,.54);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#fff;background:#142621;color-scheme:dark}
 html,body,main{position:absolute;inset:0;padding:0;margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -21,7 +21,7 @@ button svg{width:20px;height:20px;pointer-events:none;flex-shrink:0}
 #scene,#placeholder,.veil,#pins{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #scene{cursor:grab;display:block}
 #scene:active{cursor:grabbing}
-#placeholder{background:#395247 url("./park/welcome.webp?v=69a9a7a05264f") center/cover no-repeat;transition:opacity .9s;pointer-events:none}
+#placeholder{background:#395247 url("./park/welcome.webp?v=c3182d115030a") center/cover no-repeat;transition:opacity .9s;pointer-events:none}
 #placeholder.clear{opacity:0}
 .veil{background:linear-gradient(to bottom,rgba(9,24,26,.48) 0%,rgba(13,24,26,.15) 13%,transparent 26%,transparent 58%,rgba(12,25,27,.12) 67%,rgba(10,21,23,.68) 90%,rgba(9,19,19,.91) 100%);pointer-events:none}
 header,#dock{position:absolute;left:var(--edge);right:var(--edge);pointer-events:none}
@@ -193,20 +193,108 @@ h2{font-weight:600;font-size:23px;letter-spacing:.04em}
 #gateBar #noticeNext{color:var(--mint);font-variant-numeric:tabular-nums}
 @media(max-width:388px){#gateBar:has(#noticeN:not([hidden])) button{padding-inline:7px;font-size:12px;white-space:nowrap}}
 @media(max-width:335px){#gateBar:has(#noticeN:not([hidden])) button{padding-inline:5px;font-size:11px}}
+
+/* 步行模式保留光照切换，收起鸟瞰工具。边缘控件让出中间的视线和触摸区域。 */
+#walk{background:#173e34d9;border-color:#c9ef9170;color:#e4ffc8}
+#walk:disabled{opacity:.5;cursor:wait}
+#walk:hover{background:#254e3f}
+:is(#walk,#changePlace){width:auto;white-space:nowrap}
+.onFoot :is(#mark,#walk,#tour,.tools,#dock,#pins){display:none}
+.onFoot .veil{background:linear-gradient(to bottom,#081e2380,transparent 21%,transparent 74%,#051c2154)}
+.onFoot #scene{cursor:grab}
+.onFoot #scene.turning{cursor:grabbing}
+.onFoot #stage{touch-action:none;-webkit-touch-callout:none}
+#walkHUD{position:absolute;inset:0;pointer-events:none;--bottom:max(28px,calc(env(safe-area-inset-bottom) + 14px));--size:clamp(125px,9.55vw,160px)}
+#walkHUD button,#stick{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.locate{position:absolute;bottom:var(--bottom);left:max(var(--edge),env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center;gap:9px}
+#walkMap{display:block;width:var(--size);height:var(--size);border:2px solid #ffffffa6;border-radius:50%;overflow:hidden;position:relative;isolation:isolate;box-shadow:0 5px 22px #0a24184d}
+#walkMap canvas{display:block;width:100%;height:100%;border-radius:50%;pointer-events:none}
+#walkMap b{position:absolute;width:21px;height:21px;line-height:21px;border-radius:100%;top:3px;left:50%;transform:translateX(-50%);color:white;background:#112923d6;font-size:11px;text-align:center;font-weight:580}
+#walkPoint{color:#fff;letter-spacing:.07em;font-size:13px;font-weight:590;text-shadow:0 1px 6px #000c}
+#walkKeys{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:22px;font-size:13px;border-radius:44px;white-space:nowrap;padding:14px 22px;background-color:#112c27c9}
+#walkKeys kbd{color:#e1ffbb;font-size:12px;line-height:1.4;font-family:inherit;font-weight:650;border:1px solid #ecffed55;box-shadow:0 1px 0 #fff3;border-radius:6px;background:#fff1;margin-right:2px;padding:2px 5px}
+#walkButtons{position:absolute;bottom:var(--bottom);right:max(var(--edge),env(safe-area-inset-right));display:flex;gap:11px;align-items:flex-end}
+#walkButtons button{width:64px;height:64px;border-radius:50%;font-size:12px;gap:4px;flex-direction:column;background-color:#142e2bb8}
+#walkButtons svg{height:21px;width:21px}
+#walkButtons #jump{margin-bottom:13px;width:73px;height:73px;border:1px solid #deffbbb3;color:#e7ffcf}
+#walkButtons :is(#run.fast,#run[aria-pressed=true],#jump.active){background:var(--mint);color:var(--pine)}
+#stick,#swipeHint{display:none}
+#walkList{width:min(92vw,690px);padding:24px 26px 28px;max-height:88vh;max-height:88dvh;overflow:auto;scrollbar-width:thin}
+#walkList h3{color:var(--mint);font-size:14px;font-weight:560;margin:19px 0 9px;letter-spacing:.08em}
+.places{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.places .card{width:100%;aspect-ratio:1.36;padding:0 6px 9px 8px}
+.places .cardLabel{font-size:12px;letter-spacing:0}
+@media(min-width:681px){#lifePlaces .card:nth-child(n+7){grid-column:span 2;aspect-ratio:2.83}}
+.places .card:before{background:linear-gradient(transparent 18%,#06191ebd)}
+@media(max-width:1000px){#walkKeys{font-size:12px;gap:11px;padding:12px 15px}#walkKeys kbd{font-size:11px}#walkHUD{--size:114px}}
+@media(min-width:881px) and (max-width:940px){.identity span{margin-left:11px;padding-left:11px}.actions button{padding-inline:13px}}
+@media(max-width:680px){
+ #walk,#changePlace{height:36px;font-size:12px;gap:4px;padding:0 10px}
+ .places{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .places .card{aspect-ratio:1.72;padding:0 5px 8px 9px}
+ #walkList{padding:18px 15px 22px}#walkList h2{font-size:19px}#walkList h3{margin:13px 0 8px}
+ #walkList .dialogTitle{margin-bottom:6px}
+}
+@media(max-width:491px){
+ .actions #tour{width:36px;padding:0}.actions #tour span{display:none}
+ header{gap:3px}.actions{gap:5px}
+}
+@media(max-width:386px){.actions{gap:4px}#walk,#changePlace{height:33px;padding:0 8px}.actions #tour{width:33px}#closeBar button{padding-inline:6px}}
+@media(max-width:361px){.identity span{display:none}.actions #leaveWalk{padding-inline:8px}#closeBar button{font-size:11px;padding-inline:4px}}
+@media(max-width:335px){#changePlace svg{display:none}#walkList .cardLabel{font-size:11px}}
+@media(max-height:495px) and (orientation:landscape){
+ #closeBar{position:relative;bottom:auto;margin-bottom:5px}
+ #closeBar:has(+ #yardBar:not([hidden])),#closeBar:has(~ #driveBar:not([hidden])){margin-bottom:46px}
+ #walk,#changePlace{height:33px;padding-inline:10px}
+ #walkList{width:min(95vw,690px)}
+}
+@media(max-width:847px),(pointer:coarse),(max-height:568px){
+ #walkHUD{--size:clamp(85px,23vw,113px);--bottom:max(22px,calc(env(safe-area-inset-bottom) + 17px))}
+ #walkKeys{display:none}
+ .locate{top:max(78px,calc(env(safe-area-inset-top) + 71px));bottom:auto;gap:6px}
+ #walkPoint{background:#0c2523a3;padding:5px 9px;border-radius:25px;font-size:11px;font-weight:550;letter-spacing:.04em}
+ #walkMap b{width:17px;height:17px;line-height:17px;top:2px;font-size:10px}
+ #walkMap{border-width:1.5px}
+ #stick{display:grid;place-items:center;position:absolute;bottom:var(--bottom);left:max(calc(var(--edge) + 5px),calc(env(safe-area-inset-left) + 15px));width:clamp(112px,31vw,139px);aspect-ratio:1;border-radius:50%;background-color:#09232278;border:1px solid #ffffffe0}
+ #stick b{display:block;width:38%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#f3ffeee8,#ecffd6c9);border:1.5px solid #fff;box-shadow:0 2px 10px #173a302e;pointer-events:none}
+ #stick i{position:absolute;width:8px;height:8px;border-top:2px solid #fffd;border-left:2px solid #fffd;pointer-events:none}
+ #stick i:first-child{top:11%;transform:rotate(45deg)}
+ #stick i:nth-child(2){right:11%;transform:rotate(135deg)}
+ #stick i:nth-child(3){bottom:11%;transform:rotate(225deg)}
+ #stick i:nth-child(4){left:11%;transform:rotate(-45deg)}
+ #stick.held b{background:var(--mint)}
+ #walkButtons{gap:9px;right:max(calc(var(--edge) + 1px),calc(env(safe-area-inset-right) + 15px))}
+ #walkButtons button{height:56px;width:56px}
+ #walkButtons #jump{width:65px;height:65px;margin-bottom:36px}
+ #swipeHint{display:block;position:absolute;bottom:calc(var(--bottom) + 149px);left:50%;transform:translateX(-50%);font-size:12px;background:#122d29ad;padding:7px 13px;border-radius:23px;animation:hideHint .7s 4s both}
+}
+@keyframes hideHint{to{opacity:0}}
+@media(max-height:590px) and (orientation:landscape){
+ .locate{top:59px}#walkHUD{--size:76px;--bottom:max(11px,env(safe-area-inset-bottom))}
+ #stick{width:106px}#walkButtons #jump{margin-bottom:22px}
+ #walkPoint{font-size:10px;padding:4px 7px}
+ #swipeHint{bottom:var(--bottom)}
+ .onFoot header{left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right))}
+}
+@media(max-height:340px){.locate{gap:3px}#walkHUD{--size:67px}#stick{width:95px}}
+
 </style>
 </head>
 <body>
 <main id="stage">
-<canvas id="scene" aria-label="雅新园可旋转三维外观，按左右方向键切换视角"></canvas>
+<canvas id="scene" aria-label="雅新园三维外观。左右方向键切换视角，按向上方向键开始步行"></canvas>
 <div id="placeholder"></div>
 <div class="veil"></div>
 <div id="pins"></div>
 <header>
- <div class="identity"><img id="logo" width="48" height="48" src="./park/caresun.png?v=69a9a7a05264f" alt="嘉新集团"><div><strong>雅新园</strong><span>奎屯雅新纺织有限公司</span></div></div>
+ <div class="identity"><img id="logo" width="48" height="48" src="./park/caresun.png?v=c3182d115030a" alt="嘉新集团"><div><strong>雅新园</strong><span>奎屯雅新纺织有限公司</span></div></div>
  <div class="actions">
   <button class="frost tooltoggle" data-i="tag" id="mark" aria-label="显示地标" aria-pressed="false"><span>地标</span></button>
   <button class="frost tooltoggle" data-i="sun" id="light" aria-pressed="false" aria-label="切换至暖阳"><span>日光</span></button>
-  <button class="start" data-i="play" id="tour" aria-label="自动巡游"><span>自动巡游</span></button>
+  <button class="frost" data-i="walk" id="walk" aria-label="步行漫游" title="步行漫游" disabled><span>步行</span></button>
+  <button class="start" data-i="play" id="tour" aria-label="自动巡游" title="自动巡游"><span>自动巡游</span></button>
+  <button class="frost" data-i="map" id="changePlace" aria-label="更换步行起点" aria-haspopup="dialog" hidden><span>换位置</span></button>
+  <button class="start" data-i="close" id="leaveWalk" aria-label="退出步行" title="退出步行 (Esc)" hidden><span>退出</span></button>
  </div>
 </header>
 <div class="tools">
@@ -239,20 +327,39 @@ h2{font-weight:600;font-size:23px;letter-spacing:.04em}
   <button id="help" data-i="info"><span>漫游说明</span></button>
  </div>
 </section>
+<section id="walkHUD" aria-label="步行漫游" hidden>
+ <div class="locate">
+  <button id="walkMap" aria-label="附近路线，点击更换步行起点" class="frost"><canvas width="328" height="328" id="plan"></canvas><b>北</b></button>
+  <span id="walkPoint"></span>
+ </div>
+ <div id="walkKeys" class="frost"><span><kbd>W A S D</kbd> 或 <kbd>↑ ↓ ← →</kbd> 移动</span><span>拖动画面转向</span><span><kbd>空格</kbd> 跳跃</span><span><kbd>Shift</kbd> 加速</span></div>
+ <div id="stick" class="frost" role="group" aria-label="拖动摇杆行走"><i></i><i></i><i></i><i></i><b></b></div>
+ <div id="walkButtons">
+  <button class="frost" id="run" aria-label="持续加速" aria-pressed="false" data-i="run"><span>加速</span></button>
+  <button class="frost" id="jump" aria-label="跳跃" data-i="jump"><span>跳跃</span></button>
+ </div>
+ <span id="swipeHint">拖动画面转向</span>
+</section>
 <div class="loading" id="loading"><div><span>载入雅新园</span><output id="percent">0%</output></div><div class="bar"><i id="bar"></i></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 </main>
+<dialog id="walkList" aria-labelledby="walkListTitle"><div class="dialogTitle"><h2 id="walkListTitle">选择步行起点</h2><button aria-label="关闭" data-i="close" class="close"></button></div>
+ <h3>生活区</h3><div id="lifePlaces" class="places"></div>
+ <h3>生产区</h3><div id="plantPlaces" class="places"></div>
+</dialog>
 <dialog id="all"><div class="dialogTitle"><h2>全部视角</h2><button aria-label="关闭" data-i="close" class="close"></button></div><div class="tabs"><button data-tab="all" class="selected">全部</button><button data-tab="wide">全园</button><button data-tab="life">生活区</button><button data-tab="factory">生产区</button></div><div id="grid"></div></dialog>
 <dialog id="about"><div class="dialogTitle"><h2>漫游说明</h2><button aria-label="关闭" data-i="close" class="close"></button></div>
-<p>雅新园 R07 · 36 个高清视角</p><p>这里展示雅新园的三维外观。画面根据你的操作实时渲染，不接入现场监控。</p>
+<p>雅新园 R08 · 36 个高清视角</p><p>这里展示雅新园的三维外观。画面根据你的操作实时渲染，不接入现场监控。</p>
 <h3>探索园区</h3><p>电脑上拖动旋转，滚轮缩放，右键平移，双击聚焦。手机上单指旋转，双指缩放或平移。点地标、缩略图或「全部视角」可跳转。</p>
+<h3>自由步行</h3><p>点「步行」从当前区域出发。用方向键或 WASD 行走，拖动画面或用 Q、E 左右转头，R、F 抬头低头。按空格跳跃，按住 Shift 或长按空格加速。手机用左下摇杆行走，右手滑动画面转向，点「加速」可保持快走。小地图上方是北，点地图或「换位置」可以换起点。按 Esc 或点「退出」回到三维视角。</p>
 <h3>自动巡游与高清大图</h3><p>巡游串联全园、生活区和生产区。拖动画面即可暂停。「高清大图」打开所在区域的固定视角，支持放大查看。要保存当前近景，可以点相机按钮。</p>
 <h3>沿主路向北</h3><p>切换到「南门广场」「七厂办公楼」或「一厂东侧」，点「沿主路向北」可顺着道路前进，拖动进度条可查看四个路段。随时拖动画面即可自由观察。</p>
 <h3>二道门</h3><p>选择「二道门」，点「演示开门」可观看伸缩门向右收拢，再点可合上。此功能仅演示模型动作。点「门卫」可看公司牌和左边的吸烟室，点「标语」可近看右侧矮牌。点「宣传栏」站到路中黄线上。「左看」与「右看」在原地转向两排看板，「向前」看二道门，「下一组」沿黄线移到下一对看板。看板只展示栏目示意。</p>
 <h3>参观通道</h3><p>一分厂西南角设有进出双闸。选「参观双闸」或「参观路口」，分别点入口和出口，可演示抬杆和落杆。</p>
 <h3>一厂东侧</h3><p>路西由北向南为换热站、食堂和仓库。仓库东面有水泥坪、带树的草坡和地磅，隔路正对一排平房。在「一厂东侧」可直接切换到东向仓库和地磅。在「路西三栋」「库口与地磅」或「路东一层排房」中点选名称，能分别近看五个位置。再点一次回到所在区域。</p>
-<h3>生活区与七厂</h3><p>在「宿舍楼群」可近看南北对停的车辆与旁边的小车棚。在「运动场」可看跑道东侧的树和坡路。在「七厂办公楼」可直接切换到门厅台阶和电动车坡道。在「电动车坡道」可沿厂房看通道全景、停放位置和南端转角。再次点击选中的位置可返回。</p>
-<h3>重建依据</h3><p>外观参考航拍、集团宣传片、道路竖向总图、现场说明及既有园区模型。两段下坡的坡长和坡度、植栽、部分标牌、车辆及遮挡的立面为近似还原。</p></dialog>
+<h3>生活区与七厂</h3><p>宿舍和西门双楼每栋各有三个朝北的单元门。选「宿舍楼群」查看单元门、步道和停车区，选「湖畔双楼」查看通向主路的出口。在「运动场」可看跑道东侧的树和坡路。在「七厂办公楼」可直接切换到门厅台阶和电动车坡道。在「电动车坡道」可沿厂房看通道全景、停放位置和南端转角。再次点击选中的位置可返回。</p>
+<h3>二厂和三厂</h3><p>在「生产主轴」点「二三厂地坪」看整段水泥地坪，点「二厂入口」「三厂南口」或「三厂中口」能近看接路处。点「步行」可从选中的路口走进去。</p>
+<h3>重建依据</h3><p>外观参考航拍、集团宣传片、道路竖向总图、现场说明及既有园区模型。两段下坡的坡长和坡度、南门及石狮造型、东侧警卫室、植栽、部分标牌、车辆及遮挡的立面为近似还原。</p></dialog>
 <dialog id="viewer"><div class="photoStage"><img id="photo" alt="高清渲染图" draggable="false"><span id="waitPhoto">正在加载高清大图</span></div>
 <div class="photoTop"><div><span id="photoIdx"></span><h2 id="photoTitle"></h2></div><div class="frost photoTools"><button id="less" aria-label="缩小大图" data-i="minus"></button><button id="fit" aria-label="重置大图">适屏</button><button id="larger" aria-label="放大大图" data-i="plus"></button><button class="close" aria-label="关闭" data-i="close"></button></div></div>
 <button class="frost photoPrev" aria-label="上一张" data-i="back"></button><button class="frost photoNext" aria-label="下一张" data-i="next"></button>
@@ -277,10 +384,10 @@ function retryPark(el){
  const s=document.createElement('script')
  s.dataset.attempt=String(i+1);s.integrity=el.integrity;s.crossOrigin='anonymous'
  s.onerror=()=>retryPark(s)
- s.src=(backup?'https://wiujianzhong.github.io/kunpeng-yuechao/yaxin-park/':'./')+'park/park.js?v=69a9a7a05264f'+(backup?'':'&retry='+Date.now())
+ s.src=(backup?'https://wiujianzhong.github.io/kunpeng-yuechao/yaxin-park/':'./')+'park/park.js?v=c3182d115030a'+(backup?'':'&retry='+Date.now())
  document.head.appendChild(s)
 }
 </script>
-<script defer src="./park/park.js?v=69a9a7a05264f" crossorigin="anonymous" integrity="sha384-k9bls+L5Z/R/rJWenaQwXkQfNtWBuQ/2qaayMFDs7wOlzDb8SuWT6UjA6FZk8lXn" onerror="retryPark(this)"></script>
+<script defer src="./park/park.js?v=c3182d115030a" crossorigin="anonymous" integrity="sha384-sq3Nu32bxZLlDkRc7NuMbqT9melkwQSrLpdeqn5SkaE9Nab1hbmilqP0057jSxdv" onerror="retryPark(this)"></script>
 </body>
 </html>
