@@ -7,8 +7,8 @@
 <meta name="description" content="走进奎屯雅新纺织有限公司雅新园，体验厂区三维漫游，查看厂房、庭院与生活区高清图。">
 <meta name="referrer" content="no-referrer">
 <title>雅新园 · 三维漫游 | 奎屯雅新纺织有限公司</title>
-<link rel="icon" type="image/png" href="./park/caresun.png?v=72c328aa4fbd5">
-<link rel="preload" href="./park/welcome.webp?v=72c328aa4fbd5" as="image">
+<link rel="icon" type="image/png" href="./park/caresun.png?v=8d58bdb063427">
+<link rel="preload" href="./park/welcome.webp?v=8d58bdb063427" as="image">
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--mint:#c9ef91;--pine:#163e2e;--edge:clamp(24px,3.45vw,66px);--line:rgba(255,255,255,.23);--ui:rgba(13,31,31,.54);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#fff;background:#142621;color-scheme:dark}
 html,body,main{position:absolute;inset:0;padding:0;margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -20,7 +20,7 @@ button svg{width:20px;height:20px;pointer-events:none;flex-shrink:0}
 #scene,#placeholder,.veil,#pins{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #scene{cursor:grab;display:block}
 #scene:active{cursor:grabbing}
-#placeholder{background:#395247 url("./park/welcome.webp?v=72c328aa4fbd5") center/cover no-repeat;transition:opacity .9s;pointer-events:none}
+#placeholder{background:#395247 url("./park/welcome.webp?v=8d58bdb063427") center/cover no-repeat;transition:opacity .9s;pointer-events:none}
 #placeholder.clear{opacity:0}
 .veil{background:linear-gradient(to bottom,rgba(9,24,26,.48) 0%,rgba(13,24,26,.15) 13%,transparent 26%,transparent 58%,rgba(12,25,27,.12) 67%,rgba(10,21,23,.68) 90%,rgba(9,19,19,.91) 100%);pointer-events:none}
 header,#dock{position:absolute;left:var(--edge);right:var(--edge);pointer-events:none}
@@ -146,6 +146,29 @@ h2{font-weight:600;font-size:23px;letter-spacing:.04em}
  #dock{bottom:9px}.caption{margin-bottom:4px}.foot,#idx,.tools #full,.tools #shot{display:none}.card{width:90px;padding:6px 7px;border-radius:6px}.cardLabel{font-size:11px}h1{font-size:19px}.hd{padding:6px 10px;font-size:11px}.look{gap:9px}.stack button{width:31px;height:32px}.tools{top:43%;gap:5px}.compass{width:35px;height:35px}#needle{height:32px;padding-bottom:4px}#needle small{font-size:7px}#needle svg{width:18px;height:18px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+:is(#driveBar,#gateBar),#rideMore{display:flex;align-items:center;gap:12px}
+:is(#driveBar,#gateBar){width:max-content;max-width:100%;margin:0 0 13px;border-radius:25px;pointer-events:auto;padding:4px;background:rgba(17,43,42,.74);text-shadow:none}
+:is(#driveBar,#gateBar) button{gap:5px;min-height:30px;border-radius:20px;padding:0 10px;font-size:13px}
+:is(#driveBar,#gateBar) svg{height:14px;width:14px}
+:is(#driveBar,#gateBar) :is(#drive,#fold){color:var(--mint);white-space:nowrap}
+:is(#driveBar,#gateBar) #park{width:30px;padding:0;background:rgba(255,255,255,.1)}
+#segment{font-size:12px;letter-spacing:.03em;color:#f6fff3;white-space:nowrap}
+#roadProgress{accent-color:var(--mint);cursor:pointer;width:clamp(100px,22vw,320px);height:24px;margin:0;touch-action:none}
+@media(max-width:575px){
+ :is(#driveBar,#gateBar),#rideMore{gap:6px}:is(#driveBar,#gateBar){margin-bottom:9px}
+ :is(#driveBar,#gateBar) button{padding:0 6px;font-size:12px}#segment{font-size:11px}
+ #roadProgress{width:clamp(59px,calc(100vw - 246px),162px)}
+}
+@media(max-height:495px) and (orientation:landscape){
+ :is(#driveBar,#gateBar){position:absolute;margin:0;bottom:calc(100% + 5px);gap:4px}
+ :is(#driveBar,#gateBar) button{font-size:12px;min-height:27px}
+}
+[data-mode=gallery] :is(#driveBar,#gateBar){display:none!important}
+#gateBar{gap:3px}
+#gateBar :is(#leftBoard,#rightBoard){padding-inline:11px;background:#ffffff14}
+#gateBar :is(#leftBoard,#rightBoard)[aria-pressed=true]{background:var(--mint);color:#203428}
+@media(max-width:480px){#gateBar :is(#leftBoard,#rightBoard){padding-inline:10px}}
 </style>
 </head>
 <body>
@@ -155,7 +178,7 @@ h2{font-weight:600;font-size:23px;letter-spacing:.04em}
 <div class="veil"></div>
 <div id="pins"></div>
 <header>
- <div class="identity"><img id="logo" width="48" height="48" src="./park/caresun.png?v=72c328aa4fbd5" alt="嘉新集团"><div><strong>雅新园</strong><span>奎屯雅新纺织有限公司</span></div></div>
+ <div class="identity"><img id="logo" width="48" height="48" src="./park/caresun.png?v=8d58bdb063427" alt="嘉新集团"><div><strong>雅新园</strong><span>奎屯雅新纺织有限公司</span></div></div>
  <div class="actions">
   <button class="frost tooltoggle" data-i="tag" id="mark" aria-label="显示地标" aria-pressed="false"><span>地标</span></button>
   <button class="frost tooltoggle" data-i="sun" id="light" aria-pressed="false" aria-label="切换至暖阳"><span>日光</span></button>
@@ -168,6 +191,11 @@ h2{font-weight:600;font-size:23px;letter-spacing:.04em}
  <div class="frost stack"><button id="home" data-i="home" aria-label="回到全园鸟瞰" title="全园鸟瞰"></button><button id="shot" data-i="cam" aria-label="保存当前画面" title="保存当前画面"></button><button id="full" data-i="full" aria-label="切换全屏" title="切换全屏"></button></div>
 </div>
 <section id="dock">
+ <div id="gateBar" class="frost" hidden><button id="fold" aria-label="演示开门"><span>演示开门</span></button><button id="leftBoard" aria-pressed="false" title="左牌有遮挡，暂用公司全称">左看板</button><button id="rightBoard" aria-pressed="false">右看板</button></div>
+ <div id="driveBar" class="frost" hidden>
+  <button data-i="play" id="drive" aria-label="从南门向北漫游"><span>沿主路向北</span></button>
+  <div id="rideMore" hidden><input type="range" min="0" max="1000" value="0" step="1" aria-label="沿主路的位置" id="roadProgress"><span id="segment"></span><button id="park" data-i="close" aria-label="退出沿路漫游"></button></div>
+ </div>
  <div class="caption">
   <div class="look"><div id="idx"><span id="progressN">01</span><b></b><span id="totalN">12</span></div><h1 id="title">生活区鸟瞰</h1><button class="frost hd" id="hd" data-i="photo"><span>高清大图</span></button></div>
   <div class="tips"><button id="more" data-i="grid"><span>全部视角</span></button><span class="separator"></span><button aria-label="上一个视角" id="prev" data-i="back"></button><button aria-label="下一个视角" id="next" data-i="next"></button></div>
@@ -187,13 +215,15 @@ h2{font-weight:600;font-size:23px;letter-spacing:.04em}
 <p>这里展示雅新园的三维外观。画面根据你的操作实时渲染，不接入现场监控。</p>
 <h3>探索园区</h3><p>电脑上拖动旋转，滚轮缩放，右键平移，双击聚焦。手机上单指旋转，双指缩放或平移。点地标、缩略图或「全部视角」可跳转。</p>
 <h3>自动巡游与高清大图</h3><p>巡游串联全园、生活区和生产区。拖动画面即可暂停。高清大图是各视角的固定渲染图，支持放大查看。相机按钮可单独保存当前三维画面。</p>
-<h3>重建依据</h3><p>外观参考 2026 年 4 月航拍、集团宣传片及既有园区模型。植栽季相、车辆、远景和部分未拍到的立面为近似还原。</p></dialog>
+<h3>沿主路向北</h3><p>切换到「南门广场」「七厂办公楼」或「一厂东侧」，点「沿主路向北」可顺着道路前进，拖动进度条可查看四个路段。随时拖动画面即可自由观察。</p>
+<h3>二道门</h3><p>选择「二道门」，点「演示开门」可观看伸缩门向右收拢，再点可合上。此功能仅演示模型动作。点击左、右看板按钮可近看题字，再点回到门前。右牌按航拍辨认为「专业创新　精进致远」，左牌受花树遮挡，暂用公司全称。</p>
+<h3>重建依据</h3><p>外观参考 2026 年 4 月航拍、集团宣传片、现场说明及既有园区模型。两段下坡的坡长和坡度、植栽、部分标牌、车辆及遮挡的立面为近似还原。</p></dialog>
 <dialog id="viewer"><div class="photoStage"><img id="photo" alt="高清渲染图" draggable="false"><span id="waitPhoto">正在加载高清大图</span></div>
 <div class="photoTop"><div><span id="photoIdx"></span><h2 id="photoTitle"></h2></div><div class="frost photoTools"><button id="less" aria-label="缩小大图" data-i="minus"></button><button id="fit" aria-label="重置大图">适屏</button><button id="larger" aria-label="放大大图" data-i="plus"></button><button class="close" aria-label="关闭" data-i="close"></button></div></div>
 <button class="frost photoPrev" aria-label="上一张" data-i="back"></button><button class="frost photoNext" aria-label="下一张" data-i="next"></button>
 <div class="photoBottom"><span id="px"></span><button id="go3d" data-i="cube">进入这个视角</button></div>
 </dialog>
 <noscript>请开启 JavaScript 以操作园区三维模型。</noscript>
-<script defer src="./park/park.js?v=72c328aa4fbd5"></script>
+<script defer src="./park/park.js?v=8d58bdb063427"></script>
 </body>
 </html>
