@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142e2c">
+<meta name="description" content="走进奎屯雅新纺织有限公司雅新园，体验厂区三维漫游，查看厂房、庭院与生活区高清图。">
+<meta name="referrer" content="no-referrer">
+<title>雅新园 · 三维漫游 | 奎屯雅新纺织有限公司</title>
+<link rel="icon" type="image/png" href="./park/caresun.png?v=72c328aa4fbd5">
+<link rel="preload" href="./park/welcome.webp?v=72c328aa4fbd5" as="image">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--mint:#c9ef91;--pine:#163e2e;--edge:clamp(24px,3.45vw,66px);--line:rgba(255,255,255,.23);--ui:rgba(13,31,31,.54);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:#fff;background:#142621;color-scheme:dark}
+html,body,main{position:absolute;inset:0;padding:0;margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{font-size:14px;text-rendering:optimizeLegibility}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;color:inherit;background:transparent;font-size:14px;line-height:1;cursor:pointer;font-weight:540;font-family:inherit;text-align:center;border:0;padding:0;transition:background .18s,color .18s,opacity .18s,transform .18s}
+button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:active{transform:scale(.96)}
+button svg{width:20px;height:20px;pointer-events:none;flex-shrink:0}
+#scene,#placeholder,.veil,#pins{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#scene{cursor:grab;display:block}
+#scene:active{cursor:grabbing}
+#placeholder{background:#395247 url("./park/welcome.webp?v=72c328aa4fbd5") center/cover no-repeat;transition:opacity .9s;pointer-events:none}
+#placeholder.clear{opacity:0}
+.veil{background:linear-gradient(to bottom,rgba(9,24,26,.48) 0%,rgba(13,24,26,.15) 13%,transparent 26%,transparent 58%,rgba(12,25,27,.12) 67%,rgba(10,21,23,.68) 90%,rgba(9,19,19,.91) 100%);pointer-events:none}
+header,#dock{position:absolute;left:var(--edge);right:var(--edge);pointer-events:none}
+header{top:max(28px,calc(env(safe-area-inset-top) + 18px));display:flex;justify-content:space-between;align-items:center;gap:16px}
+header button,#dock button,#rail{pointer-events:auto}
+.identity,.identity>div,.actions,.look,.caption,.tips,.foot,.dialogTitle,.photoTop,.photoBottom,.photoTop>div{display:flex;align-items:center}
+.identity{gap:15px;text-shadow:0 1px 12px #0004}
+.identity img{width:50px;height:auto;object-fit:contain;border-radius:11px;box-shadow:0 4px 15px #10241828}
+.identity strong{font-size:27px;line-height:1.1;letter-spacing:.08em;font-weight:650}
+.identity span{font-size:15px;font-weight:510;letter-spacing:.09em;border-left:1px solid #ffffff70;margin-left:20px;padding-left:20px;line-height:1.08}
+.actions{gap:9px}
+.frost{background-color:var(--ui);backdrop-filter:blur(17px) saturate(120%);-webkit-backdrop-filter:blur(17px) saturate(120%);border:1px solid var(--line);box-shadow:0 3px 15px #07191b15}
+.actions button{height:43px;padding:0 17px;border-radius:23px;gap:7px}
+.actions svg,#more svg,.hd svg{width:17px;height:17px}
+button[aria-pressed=true]{background:rgba(202,235,171,.96);color:var(--pine);border-color:transparent}
+.actions .start{background:var(--mint);color:#163b29;font-weight:650;padding:0 21px;box-shadow:0 3px 14px #08281a20}
+.actions .start[aria-pressed=true]{background:#e3ffd2}
+.tools{position:absolute;top:45%;right:var(--edge);display:flex;flex-direction:column;align-items:center;gap:11px;transform:translateY(-50%)}
+.compass{width:48px;height:48px;border-radius:50%;position:relative}
+#needle{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;height:42px;width:34px;padding:1px 0 5px}
+#needle small{font-family:inherit;font-size:9px;font-weight:680;line-height:1.18}
+#needle svg{height:25px;width:25px}
+.stack{display:flex;align-items:center;flex-direction:column;overflow:hidden;border-radius:23px}
+.stack button{width:42px;height:43px;position:relative}
+.stack button+button::before{content:'';position:absolute;left:10px;right:10px;height:1px;top:0;background:#ffffff38}
+#dock{bottom:max(20px,calc(env(safe-area-inset-bottom) + 10px))}
+.caption,.foot,.photoTop,.photoBottom,.dialogTitle{justify-content:space-between;gap:14px}
+.caption{margin-bottom:17px;text-shadow:0 2px 10px #0007}
+.look{gap:18px}
+#idx{display:flex;gap:8px;align-items:center;font-size:12px;font-weight:500;letter-spacing:.075em;font-variant-numeric:tabular-nums}
+#idx #progressN{font-size:15px;color:var(--mint);font-weight:690}
+#idx b{display:block;width:21px;height:1px;background:rgba(255,255,255,.64)}
+h1,h2,p,h3{margin:0}
+h1{font-size:clamp(27px,2.18vw,42px);line-height:1.25;font-weight:630;letter-spacing:.046em}
+.hd{font-size:13px;gap:6px;line-height:1;border-radius:25px;padding:9px 15px;background:#152f325f}
+.tips{gap:8px}
+.tips button{height:32px;width:32px;border-radius:50%;filter:drop-shadow(0 1px 5px #0004)}
+.tips #more{width:auto;padding:0 7px;border-radius:9px}
+.tips .separator{background:#fff7;width:1px;height:16px;margin:0 6px}
+#rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:4px 0 3px;scroll-snap-type:x proximity}
+#rail::-webkit-scrollbar,#grid::-webkit-scrollbar,#all::-webkit-scrollbar{display:none}
+.card{width:clamp(116px,9.1vw,174px);aspect-ratio:1.78;overflow:hidden;border-radius:10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:end;scroll-snap-align:start;text-align:left;position:relative;padding:0 11px 10px;background:#344e49;color:#fff;isolation:isolate}
+.card img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2;transition:transform .3s}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#04182005 12%,#03131631 47%,#04171bcc 100%);z-index:-1}
+.card:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff36}
+.card[aria-current=true]::after{border:2px solid var(--mint);box-shadow:inset 0 0 2px #2343}
+.card[aria-current=true]::before{background:linear-gradient(180deg,#04182008 12%,#03131619 47%,#092419cc 100%)}
+.card[aria-current=true] .cardLabel{color:#e6ffd0}
+.cardLabel{font-size:13px;font-weight:600;letter-spacing:.04em;text-shadow:0 1px 5px #000a;pointer-events:none}
+.dot{display:none}
+.card[aria-current=true] .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin:0 6px 1px 0}
+.foot{margin-top:14px;position:relative;color:#f0f7f3c9;font-size:12px;letter-spacing:.04em}
+#help,#status{display:flex;align-items:center;gap:7px;min-height:20px}
+#help{font-size:12px}
+#help svg{width:15px;height:15px}
+#status i{display:block;width:7px;height:7px;background:var(--mint);border-radius:50%;box-shadow:0 0 9px #cbff8d7a}
+.gesture{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#pins{pointer-events:none}
+.pin{position:absolute;top:0;left:0;border-radius:22px;color:white;white-space:nowrap;padding:9px 14px;gap:7px;background:rgba(15,43,39,.84);border:1px solid #ffffff77;box-shadow:0 4px 17px #133b2647;font-size:12px;pointer-events:auto}
+.pin:before{content:'';border-radius:50%;width:6px;height:6px;background:var(--mint)}
+.pin:after{content:'';position:absolute;height:17px;width:1px;top:100%;background:white;left:50%}
+[hidden]{display:none!important}
+.loading{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);width:218px;padding:18px 22px;background:#102c29a8;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:13px;pointer-events:none;transition:opacity .3s}
+.loading>div{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.loading output{color:var(--mint);font-size:13px;font-variant-numeric:tabular-nums}
+.bar{background:#eff8e937;border-radius:2px;height:3px;margin-top:12px}
+#bar{width:0;height:100%;border-radius:2px;background:var(--mint);transition:width .3s}
+#toast{position:absolute;bottom:clamp(211px,24vh,281px);left:50%;transform:translate(-50%,10px);pointer-events:none;opacity:0;padding:10px 20px;border-radius:30px;font-size:14px;background:#102924dc;transition:.2s;max-width:92vw;width:max-content}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{padding:0;border:0;color:white;position:fixed;inset:0;border-radius:21px;background:#112723;box-shadow:0 16px 56px #0003;font:inherit;max-width:none;max-height:none}
+dialog::backdrop{background:#05111499;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#about,#all{width:min(92vw,1000px);max-height:84dvh;padding:26px 28px 30px;overflow:auto;scrollbar-width:none}
+#about{max-width:500px;padding:28px 32px 30px}
+#about p{font-size:14px;line-height:1.85;color:#e4eee8d6;margin:10px 0 15px;user-select:text}
+#about h3{font-size:15px;color:#d2efab;font-weight:550}
+.dialogTitle{margin-bottom:17px}
+h2{font-weight:600;font-size:23px;letter-spacing:.04em}
+.close{height:32px;width:32px;border-radius:50%;background:#ffffff17}
+.tabs{display:flex;gap:8px;margin:4px 0 18px}
+.tabs button{font-size:14px;background:#ffffff13;padding:10px 19px;border-radius:27px}
+.tabs .selected{background:var(--mint);color:#102e21}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+#grid .card{width:100%;aspect-ratio:1.75}
+#grid .cardLabel{font-size:14px}
+#viewer{width:100%;height:100%;border-radius:0;background:#081612;overflow:hidden}
+.photoStage{inset:0;position:absolute;overflow:hidden;touch-action:none;display:grid;place-items:center}
+#photo{width:100%;height:100%;object-fit:contain;cursor:grab;position:absolute}
+#photo:active{cursor:grabbing}
+#waitPhoto{z-index:1;background:#0f2927ad;padding:12px 20px;border-radius:13px}
+.photoTop,.photoBottom{position:absolute;left:0;right:0;padding:27px var(--edge);pointer-events:none}
+.photoTop{top:0;background:linear-gradient(#081612b9,transparent)}
+.photoTop>div{gap:14px}
+.photoTop .photoTools{gap:0;border-radius:26px;overflow:hidden}
+.photoTools button,.photoPrev,.photoNext{width:44px;height:44px;pointer-events:auto}
+.photoTools .close{border-radius:0;margin-left:5px}
+.photoTools #fit{font-size:13px;width:49px}
+.photoPrev,.photoNext{position:absolute;top:50%;transform:translateY(-50%);border-radius:50%}
+.photoPrev{left:var(--edge)}.photoNext{right:var(--edge)}
+.photoBottom{bottom:0;background:linear-gradient(transparent,#081612cb);padding-bottom:max(28px,env(safe-area-inset-bottom))}
+#px,#photoIdx{font-size:13px;letter-spacing:.055em;color:#f2ffe2e3}
+#go3d{font-size:14px;border-radius:22px;padding:12px 19px;color:#1a422e;background:var(--mint);pointer-events:auto}
+#go3d svg{width:18px;height:18px}
+@media(hover:hover){.stack button:hover,.tips button:hover,.photoTools button:hover,.close:hover{background:#ffffff28}.frost:is(button):hover,.pin:hover{background:#295748;color:#e8ffdb}.actions .start:hover,#go3d:hover{background:#dcffaf}.card:hover img{transform:scale(1.07)}.card:hover:after{border-color:#f6fff2}}
+@media(max-width:880px){
+ .identity{gap:12px}.identity>div{flex-direction:column;align-items:start;gap:6px}.identity span{font-size:12px;letter-spacing:.04em;padding:0;margin:0;border:none}.identity strong{font-size:22px}.gesture{display:none}.identity img{width:44px}
+ .actions{gap:7px}.actions button{padding:0 12px;height:40px}.actions .start{padding:0 15px}
+ #grid{grid-template-columns:repeat(3,minmax(0,1fr))}.card{width:119px}
+}
+@media(max-width:680px){
+ :root{--edge:17px}header{top:max(18px,calc(env(safe-area-inset-top) + 13px));gap:5px}.identity{gap:10px}.identity img{width:39px;border-radius:9px}.identity span{font-size:10px;letter-spacing:0}.identity>div{gap:5px}.identity strong{font-size:21px}
+ .actions button{width:36px;height:36px;padding:0}.actions .start{width:auto;font-size:12px;padding:0 11px;gap:4px}.actions .tooltoggle span{display:none}.actions svg{width:16px;height:16px}
+ #idx,.tips .separator,#prev,#next{display:none}#dock{bottom:max(11px,calc(env(safe-area-inset-bottom) + 6px))}
+ .look{gap:10px}h1{font-size:23px;letter-spacing:.025em}.caption{gap:4px;margin-bottom:10px}.hd{font-size:11.5px;padding:8px 10px;gap:4px}.hd svg{width:14px;height:14px}.tips #more{font-size:12px;gap:5px;padding:0 0 0 4px}
+ #railBox{margin-right:calc(-1 * var(--edge))}#rail{gap:7px;padding-right:var(--edge)}.card{width:103px;aspect-ratio:1.5;padding:0 8px 9px;border-radius:9px}.cardLabel{font-size:11.5px}.foot,#help{font-size:11px}.foot{margin-top:9px}
+ .tools{gap:8px;right:14px;top:43%}.compass{width:40px;height:40px}#needle{transform-origin:50% 50%;height:36px;padding:0 0 4px}#needle svg{height:21px;width:21px}#needle small{font-size:8px}.stack button{width:37px;height:38px}.stack button svg{width:17px;height:17px}
+ .pin{padding:7px 10px;font-size:11px}#all,#about{padding:21px 17px}#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#grid .cardLabel{font-size:12px}h2{font-size:18px}.tabs{gap:6px}.tabs button{font-size:12px;padding:9px 14px}
+ #photoIdx{display:none}.photoTools button,.photoPrev,.photoNext{width:35px;height:35px}.photoTools #fit{width:36px;font-size:12px}#photoTitle{font-size:17px}.photoTop{padding-top:max(20px,env(safe-area-inset-top))}#go3d{padding:10px 12px;font-size:12px}#px{font-size:11px}.veil{background:linear-gradient(#0a1f27a1,transparent 20%,transparent 56%,#0a1e225c 77%,#071916ec)}#toast{bottom:190px;font-size:12px}
+}
+@media(max-width:386px){.identity span{font-size:9px}.actions{gap:4px}.actions .start{padding:0 9px}h1{font-size:20px}.tips #more{font-size:11px}.actions button{width:33px;height:33px}.identity img{width:32px}}
+@media(max-width:345px){.identity span{display:none}.identity strong{font-size:17px}.hd{padding:7px}.hd svg{display:none}.tips #more svg{display:none}}
+@media(max-height:590px) and (orientation:landscape){
+ :root{--edge:21px}header{top:13px}.identity img{width:34px}.identity strong{font-size:20px}.identity span{display:none}.actions button{height:33px;font-size:12px}.actions{gap:7px}.actions .tooltoggle span{display:none}.actions .tooltoggle{width:34px;padding:0}.actions .start{padding:0 13px}
+ #dock{bottom:9px}.caption{margin-bottom:4px}.foot,#idx,.tools #full,.tools #shot{display:none}.card{width:90px;padding:6px 7px;border-radius:6px}.cardLabel{font-size:11px}h1{font-size:19px}.hd{padding:6px 10px;font-size:11px}.look{gap:9px}.stack button{width:31px;height:32px}.tools{top:43%;gap:5px}.compass{width:35px;height:35px}#needle{height:32px;padding-bottom:4px}#needle small{font-size:7px}#needle svg{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+<canvas id="scene" aria-label="雅新园可旋转三维外观，按左右方向键切换视角"></canvas>
+<div id="placeholder"></div>
+<div class="veil"></div>
+<div id="pins"></div>
+<header>
+ <div class="identity"><img id="logo" width="48" height="48" src="./park/caresun.png?v=72c328aa4fbd5" alt="嘉新集团"><div><strong>雅新园</strong><span>奎屯雅新纺织有限公司</span></div></div>
+ <div class="actions">
+  <button class="frost tooltoggle" data-i="tag" id="mark" aria-label="显示地标" aria-pressed="false"><span>地标</span></button>
+  <button class="frost tooltoggle" data-i="sun" id="light" aria-pressed="false" aria-label="切换至暖阳"><span>日光</span></button>
+  <button class="start" data-i="play" id="tour" aria-label="自动巡游"><span>自动巡游</span></button>
+ </div>
+</header>
+<div class="tools">
+ <button id="north" class="frost compass" aria-label="朝北" title="朝北"><span id="needle"><small>北</small><svg viewBox="0 0 26 26"><path fill="#ec8264" d="M13 1 18.3 13 13 11.1 7.7 13Z"/><path fill="currentColor" d="M13 25 7.7 13 13 14.9 18.3 13Z"/></svg></span></button>
+ <div class="frost stack"><button id="zin" data-i="plus" aria-label="拉近" title="拉近"></button><button id="zout" data-i="minus" aria-label="拉远" title="拉远"></button></div>
+ <div class="frost stack"><button id="home" data-i="home" aria-label="回到全园鸟瞰" title="全园鸟瞰"></button><button id="shot" data-i="cam" aria-label="保存当前画面" title="保存当前画面"></button><button id="full" data-i="full" aria-label="切换全屏" title="切换全屏"></button></div>
+</div>
+<section id="dock">
+ <div class="caption">
+  <div class="look"><div id="idx"><span id="progressN">01</span><b></b><span id="totalN">12</span></div><h1 id="title">生活区鸟瞰</h1><button class="frost hd" id="hd" data-i="photo"><span>高清大图</span></button></div>
+  <div class="tips"><button id="more" data-i="grid"><span>全部视角</span></button><span class="separator"></span><button aria-label="上一个视角" id="prev" data-i="back"></button><button aria-label="下一个视角" id="next" data-i="next"></button></div>
+ </div>
+ <div id="railBox"><nav id="rail" aria-label="推荐视角"></nav></div>
+ <div class="foot">
+  <div id="status"><i></i><span>正在载入模型</span></div>
+  <div class="gesture"><span id="hint">拖动旋转　·　滚轮缩放　·　右键平移　·　双击聚焦</span></div>
+  <button id="help" data-i="info"><span>漫游说明</span></button>
+ </div>
+</section>
+<div class="loading" id="loading"><div><span>载入雅新园</span><output id="percent">0%</output></div><div class="bar"><i id="bar"></i></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+<dialog id="all"><div class="dialogTitle"><h2>全部视角</h2><button aria-label="关闭" data-i="close" class="close"></button></div><div class="tabs"><button data-tab="all" class="selected">全部</button><button data-tab="wide">全园</button><button data-tab="life">生活区</button><button data-tab="factory">生产区</button></div><div id="grid"></div></dialog>
+<dialog id="about"><div class="dialogTitle"><h2>漫游说明</h2><button aria-label="关闭" data-i="close" class="close"></button></div>
+<p>这里展示雅新园的三维外观。画面根据你的操作实时渲染，不接入现场监控。</p>
+<h3>探索园区</h3><p>电脑上拖动旋转，滚轮缩放，右键平移，双击聚焦。手机上单指旋转，双指缩放或平移。点地标、缩略图或「全部视角」可跳转。</p>
+<h3>自动巡游与高清大图</h3><p>巡游串联全园、生活区和生产区。拖动画面即可暂停。高清大图是各视角的固定渲染图，支持放大查看。相机按钮可单独保存当前三维画面。</p>
+<h3>重建依据</h3><p>外观参考 2026 年 4 月航拍、集团宣传片及既有园区模型。植栽季相、车辆、远景和部分未拍到的立面为近似还原。</p></dialog>
+<dialog id="viewer"><div class="photoStage"><img id="photo" alt="高清渲染图" draggable="false"><span id="waitPhoto">正在加载高清大图</span></div>
+<div class="photoTop"><div><span id="photoIdx"></span><h2 id="photoTitle"></h2></div><div class="frost photoTools"><button id="less" aria-label="缩小大图" data-i="minus"></button><button id="fit" aria-label="重置大图">适屏</button><button id="larger" aria-label="放大大图" data-i="plus"></button><button class="close" aria-label="关闭" data-i="close"></button></div></div>
+<button class="frost photoPrev" aria-label="上一张" data-i="back"></button><button class="frost photoNext" aria-label="下一张" data-i="next"></button>
+<div class="photoBottom"><span id="px"></span><button id="go3d" data-i="cube">进入这个视角</button></div>
+</dialog>
+<noscript>请开启 JavaScript 以操作园区三维模型。</noscript>
+<script defer src="./park/park.js?v=72c328aa4fbd5"></script>
+</body>
+</html>
